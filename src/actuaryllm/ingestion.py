@@ -108,7 +108,7 @@ def _chunks(text: str, limit: int) -> list[tuple[int, int]]:
     return result
 
 
-def _prepare(root: Path, manifest_path: str | Path, *, cache: dict | None = None) -> dict:
+def _prepare(root: Path, manifest_path: str | Path) -> dict:
     # Lazy import avoids evaluation -> retrieval -> ingestion -> evaluation cycles.
     DOMAINS = ['actuarial_foundations', 'insurance_basics', 'life_pensions', 'non_life', 'operations_reinsurance', 'pricing_risk', 'regulation_reporting', 'reserving']
 
@@ -222,26 +222,21 @@ def _prepare(root: Path, manifest_path: str | Path, *, cache: dict | None = None
 
     manifest_hash = _sha(raw_manifest)
     relative_manifest = manifest_file.relative_to(root).as_posix()
-    cache_key = (str(root), relative_manifest, manifest_hash, input_hash, source_hash, evidence_hash)
-    records = cache.get(cache_key) if cache is not None else None
-    if records is None:
-        records = []
-        version_hash = _sha(manifest["version"].encode("utf-8"))
-        for index, (char_start, char_end) in enumerate(_chunks(text, limit)):
-            records.append({
-                **{field: manifest[field] for field in _BASE_FIELDS},
-                "id": f"{manifest['document_id']}:{version_hash}:{input_hash}:{index:06d}",
-                "text": text[char_start:char_end], "review_status": "draft",
-                "ingestion": {
-                    "manifest_path": relative_manifest, "manifest_sha256": manifest_hash,
-                    "document_id": manifest["document_id"], "version": manifest["version"],
-                    "input_sha256": input_hash, "source_sha256": source_hash,
-                    "evidence_sha256": evidence_hash,
-                    "chunk_index": index, "char_start": char_start, "char_end": char_end,
-                },
-            })
-        if cache is not None:
-            cache[cache_key] = records
+    records = []
+    version_hash = _sha(manifest["version"].encode("utf-8"))
+    for index, (char_start, char_end) in enumerate(_chunks(text, limit)):
+        records.append({
+            **{field: manifest[field] for field in _BASE_FIELDS},
+            "id": f"{manifest['document_id']}:{version_hash}:{input_hash}:{index:06d}",
+            "text": text[char_start:char_end], "review_status": "draft",
+            "ingestion": {
+                "manifest_path": relative_manifest, "manifest_sha256": manifest_hash,
+                "document_id": manifest["document_id"], "version": manifest["version"],
+                "input_sha256": input_hash, "source_sha256": source_hash,
+                "evidence_sha256": evidence_hash,
+                "chunk_index": index, "char_start": char_start, "char_end": char_end,
+            },
+        })
     # Loader requires nonblank text. Do not normalize or silently drop whitespace
     # to make an otherwise unindexable bounded chunk appear usable.
     if any(not row["text"].strip() for row in records):
@@ -250,6 +245,8 @@ def _prepare(root: Path, manifest_path: str | Path, *, cache: dict | None = None
     if evidence_file is not None:
         snapshot[evidence_file] = evidence_hash
     _unchanged(root, snapshot)
+    note = manifest.get("provenance_note")
+    accessed_at = note.get("accessed_at") if isinstance(note, dict) else None
     return {
         "records": records, "snapshot": snapshot,
         "report": {
@@ -260,6 +257,7 @@ def _prepare(root: Path, manifest_path: str | Path, *, cache: dict | None = None
             "document_count": 1, "chunk_count": len(records), "input_bytes": len(input_raw),
             "input_chars": len(text), "review_status": "draft",
         },
+        "accessed_at": accessed_at if isinstance(accessed_at, str) else None,
     }
 
 
@@ -320,11 +318,15 @@ def ingest_document(root: Path, *, manifest_path: str | Path, output_path: str |
     return {**report, "executed": True, "output_sha256": file_sha256(output)}
 
 
-def validate_ingested_record(root: Path, record: dict, *, cache: dict | None = None) -> None:
+def validate_ingested_record(root: Path, record: dict, *, cache: dict | None = None) -> tuple[str | None, int]:
     """Fail closed against current approvals and exact deterministic expected chunk.
 
-    Only human content-review fields may differ. Caller owns a load-local cache;
-    approvals and raw hashes are always re-read, even if that cache is reused.
+    All paths and raw hashes are rechecked on every chunk; canonical parse/prepare
+    runs once per manifest per load (caller-owned cache keyed by resolved root and
+    manifest path). A stale cache fails closed: changed files raise even with the
+    same path, no reuse or recompute. Returns the manifest provenance
+    ``accessed_at`` (ISO string or None) and the manifest chunk count after all
+    comparisons succeed; loaders surface them as MCP metadata without re-reading.
     """
     if not isinstance(record, dict) or not isinstance(record.get("ingestion"), dict):
         raise InputError("Ingestion provenance nesnesi gerekli.")
@@ -332,7 +334,15 @@ def validate_ingested_record(root: Path, record: dict, *, cache: dict | None = N
     manifest_path = provenance.get("manifest_path")
     if not isinstance(manifest_path, str) or Path(manifest_path).is_absolute():
         raise InputError("Ingestion manifest_path root-relative olmalı.")
-    prepared = _prepare(root.resolve(), manifest_path, cache=cache)
+    root = root.resolve()
+    key = (root, manifest_path)
+    prepared = cache.get(key) if cache is not None else None
+    if prepared is None:
+        prepared = _prepare(root, manifest_path)
+        if cache is not None:
+            cache[key] = prepared
+    else:
+        _unchanged(root, prepared["snapshot"])
     if not prepared["report"]["ready"]:
         raise InputError("Ingestion materyal/kaynak/gizlilik onayı artık geçerli değil.")
     index = provenance.get("chunk_index")
@@ -347,3 +357,4 @@ def validate_ingested_record(root: Path, record: dict, *, cache: dict | None = N
     for field in ("chunk_index", "char_start", "char_end"):
         if type(provenance.get(field)) is not int:
             raise InputError("Ingestion offset/index tam sayı olmalı.")
+    return prepared["accessed_at"], len(prepared["records"])

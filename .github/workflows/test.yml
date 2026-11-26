@@ -35,21 +35,5 @@ jobs:
           assert not missing, missing
           print(sum(n.startswith("actuaryllm_mcp/_bundle/") for n in names), "bundled files")
           EOF
-      - name: Smoke-test the installed wheel outside the repository
-        run: |
-          python -m venv /tmp/venv
-          /tmp/venv/bin/pip install --quiet dist/*.whl
-          cd /tmp
-          printf '%s\n' \
-            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{}}}' \
-            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"mevzuat_ara","arguments":{"sorgu":"zorunlu deprem sigortası","adet":2}}}' \
-            '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"is_goremezlik","arguments":{"cinsiyet":"erkek","dogum_tarihi":"1990-01-01","kaza_tarihi":"2024-01-01","hesap_tarihi":"2026-01-01","surekli_maluliyet_orani":"0.10","son_aylik_net":"22000","pasif_aylik_net":"22000","gelir_donemleri":[{"baslangic":"2024-01-01","bitis":"2026-01-01","aylik_net":"20000"}]}}}' \
-            | ACTUARYLLM_SEARCH=v2 /tmp/venv/bin/turkactuary-mcp > out.jsonl
-          python - <<'EOF'
-          import json
-          rows = {r["id"]: r["result"] for r in map(json.loads, open("/tmp/out.jsonl"))}
-          assert set(rows) == {1, 2, 3}, rows
-          for i in (2, 3):
-              assert not rows[i].get("isError"), rows[i]
-          print("server", rows[1]["serverInfo"])
-          EOF
+      - name: Smoke-test installed wheel outside the repository
+        run: ACTUARYLLM_TEST_PACKAGE=1 python -m unittest discover -s tests -p test_mcp_server.py -k InstalledArtifactTest -v

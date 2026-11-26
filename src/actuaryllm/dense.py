@@ -13,6 +13,7 @@ import json
 import math
 import os
 import re
+from http.client import HTTPException
 from pathlib import Path
 from typing import Any, Protocol
 from urllib.error import HTTPError, URLError
@@ -53,6 +54,10 @@ def document_text(document: Any) -> str:
     return document.title + "\n" + document.text
 
 
+class EmbeddingError(InputError):
+    """Yerel embedding hizmeti isteği tamamlayamadı."""
+
+
 class EmbeddingClient:
     """Yalnız loopback; proxy ve yönlendirme kapalı."""
 
@@ -72,18 +77,18 @@ class EmbeddingClient:
             with self.opener.open(request, timeout=self.timeout) as response:
                 payload = response.read(50_000_001)
         except HTTPError as exc:
-            raise InputError(f"Embedding sunucusu HTTP hatası: {exc.code}; v5 için {self.model} yüklü olmalı.") from exc
-        except (URLError, TimeoutError, OSError) as exc:
-            raise InputError(f"Embedding sunucusuna erişilemedi ({self.base_url}); v5 profili yerel embedding sunucusu "
-                             f"gerektirir ({self.model}). Başka profil (ör. v2) seçin ya da sunucuyu başlatın.") from exc
+            raise EmbeddingError(f"Embedding sunucusu HTTP hatası: {exc.code}; v5 için {self.model} yüklü olmalı.") from exc
+        except (URLError, TimeoutError, OSError, HTTPException) as exc:
+            raise EmbeddingError(f"Embedding sunucusuna erişilemedi ({self.base_url}); v5 profili yerel embedding sunucusu "
+                                 f"gerektirir ({self.model}). Başka profil (ör. v2) seçin ya da sunucuyu başlatın.") from exc
         try:
             value = parse_json(payload.decode("utf-8"), origin="Embedding yanıtı")
             data = sorted(value["data"], key=lambda item: item["index"])
             vectors = [unit([float(x) for x in item["embedding"]]) for item in data]
-        except (UnicodeDecodeError, KeyError, TypeError, ValueError) as exc:
-            raise InputError("Embedding sunucusu beklenen biçimde yanıt vermedi.") from exc
+        except (InputError, UnicodeDecodeError, KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise EmbeddingError("Embedding sunucusu beklenen biçimde yanıt vermedi.") from exc
         if len(vectors) != len(texts):
-            raise InputError("Embedding yanıtındaki vektör sayısı istekle eşleşmiyor.")
+            raise EmbeddingError("Embedding yanıtındaki vektör sayısı istekle eşleşmiyor.")
         return vectors
 
 

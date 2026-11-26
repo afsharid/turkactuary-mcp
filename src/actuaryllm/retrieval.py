@@ -103,6 +103,9 @@ class Document:
     effective_until: date | None
     url: str | None
     cite: str = ""
+    source_type: str = ""
+    accessed_at: str | None = None
+    chunk_count: int | None = None
 
     @property
     def cite_id(self) -> str:
@@ -222,9 +225,11 @@ def load_corpus(root: Path, files: list[str] | None = None) -> Corpus:
                 continue
             if record["kind"] == "official" and "ingestion" not in record:
                 raise InputError(f"{key}: resmi belge için onaylı materyal ingestion izi gerekli.")
+            accessed_at = None
+            chunk_count = None
             if "ingestion" in record:
                 from actuaryllm.ingestion import validate_ingested_record
-                validate_ingested_record(root, record, cache=ingestion_cache)
+                accessed_at, chunk_count = validate_ingested_record(root, record, cache=ingestion_cache)
             cite = ""
             if "ingestion" in record:
                 cite = f"{record['ingestion']['document_id']}:{record['ingestion']['chunk_index']}"
@@ -235,7 +240,7 @@ def load_corpus(root: Path, files: list[str] | None = None) -> Corpus:
             documents.append(Document(
                 id=key, title=record["title"], text=record["text"], source_id=record["source_id"],
                 domain=record["domain"], kind=record["kind"], effective_from=start, effective_until=end, url=url,
-                cite=cite,
+                cite=cite, source_type=source["source_type"], accessed_at=accessed_at, chunk_count=chunk_count,
             ))
     return Corpus(documents, skipped)
 

@@ -1,16 +1,39 @@
 """actuaryllm_mcp.tazminat: Yargıtay uygulamasına göre iş göremezlik ve destekten yoksun kalma (elle hesaplanan beklentiler)."""
 import sys
 import unittest
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from actuaryllm.storage import InputError  # noqa: E402
+from actuaryllm.storage import InputError, http_url  # noqa: E402
 from actuaryllm_mcp.tazminat import bakiye_omur, destekten_yoksun_kalma, is_goremezlik  # noqa: E402
 
 D = Decimal
+
+
+def _regression_base():
+    return dict(hesap_tarihi="2024-01-01",
+                gelir_donemleri=[dict(baslangic="2023-01-01", bitis="2024-01-01", aylik_net="2000")],
+                son_aylik_net="2000", pasif_aylik_net="1000", aktif_donem_sonu_yasi=34,
+                bakiye_omur_yil="2", sorumlu_kusur_orani="0.5", hatir_indirimi="0.2",
+                muterafik_kusur_indirimi="0.25")
+
+
+def _regression_is_extras():
+    return dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2023-01-01",
+                surekli_maluliyet_orani="0.1", sgk_pesin_sermaye_degeri="100",
+                sgk_mahsup_orani="0.5", onceki_odemeler_guncel="70")
+
+
+def _regression_support_extras():
+    return dict(destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01",
+                olum_tarihi="2023-01-01", pasif_donem_destegi=True,
+                hak_sahipleri=[dict(etiket="es", tip="es", cinsiyet="kadin",
+                                    dogum_tarihi="1990-01-01", evlenme_ihtimali_orani=0)],
+                sgk_pesin_sermaye_degeri={"es": "400"},
+                onceki_odemeler_guncel={"es": "200"})
 
 
 class TableTest(unittest.TestCase):
@@ -57,6 +80,29 @@ class IsGoremezlikTest(unittest.TestCase):
         r = is_goremezlik(**{**self.BASE, "bakiye_omur_yil": "30", "sgk_pesin_sermaye_degeri": "10000", "sgk_mahsup_orani": "0.5"})
         self.assertEqual(r["bakiye_omur_yil"], "30.00")
         self.assertEqual(D(r["indirimler"][-2]["tutar"]) - D(r["indirimler"][-1]["tutar"]), D("5000.00"))
+        # Manual life label: yontem and bakiye_omur_kaynagi.
+        self.assertEqual(r["bakiye_omur_kaynagi"], "girdi")
+        self.assertIn("elle verilen bakiye ömür", r["yontem"])
+        self.assertNotIn("TRH 2010 + progresif rant", r["yontem"])
+        self.assertTrue(any("Bakiye ömür kullanıcı girdisinden alındı" in n for n in r["varsayimlar"]))
+        # TRH source doc citation not listed as source for life assumption; fractional-age note retained.
+        from actuaryllm_mcp.tazminat import SOURCES
+        self.assertNotIn(SOURCES["trh2010"], r["varsayimlar"])
+        self.assertNotIn(SOURCES["kaza_yasi"], r["varsayimlar"])
+        self.assertTrue(any("TRH 2010 kesirli yaşı" in n for n in r["varsayimlar"]))
+        # Default (table) life label.
+        r2 = is_goremezlik(**self.BASE)
+        self.assertEqual(r2["bakiye_omur_kaynagi"], "TRH 2010")
+        self.assertIn("TRH 2010 + progresif rant", r2["yontem"])
+        self.assertFalse(any("Bakiye ömür kullanıcı girdisinden alındı" in n for n in r2["varsayimlar"]))
+        # Support manual life label.
+        sup = destekten_yoksun_kalma(**{**DestekTest.BASE, "bakiye_omur_yil": "30"})
+        self.assertEqual(sup["bakiye_omur_kaynagi"], "girdi")
+        self.assertIn("elle verilen bakiye ömür", sup["yontem"])
+        self.assertTrue(any("Bakiye ömür kullanıcı girdisinden alındı" in n for n in sup["varsayimlar"]))
+        sup2 = destekten_yoksun_kalma(**DestekTest.BASE)
+        self.assertEqual(sup2["bakiye_omur_kaynagi"], "TRH 2010")
+        self.assertIn("TRH 2010 + progresif rant", sup2["yontem"])
 
     def test_minor_not_working_no_temporary_loss(self):
         args = {**self.BASE, "dogum_tarihi": "2010-01-01", "gecici_is_goremezlik_gun": 30}
@@ -145,13 +191,16 @@ class TablesTest(unittest.TestCase):
     """data/tables: asgari ücret (ÇSGB) ve AYİM evlenme ihtimali; değerler kaynakla ve kararlarla bağlı."""
 
     def test_wage_table_is_contiguous_and_matches_tax_formula(self):
-        from datetime import date, timedelta
         from decimal import ROUND_DOWN, ROUND_HALF_UP
         from actuaryllm_mcp.tazminat import _json_table
         rows = _json_table("asgari_ucret.json")["rows"]
-        self.assertEqual((rows[0]["baslangic"], len(rows)), ("2008-01-01", 30))
+        self.assertTrue(rows)
+        self.assertEqual(rows[0]['baslangic'], '2008-01-01')
         for a, b in zip(rows, rows[1:]):
             self.assertEqual(date.fromisoformat(a["bitis"]) + timedelta(days=1), date.fromisoformat(b["baslangic"]))
+        for r in rows:
+            self.assertLessEqual(date.fromisoformat(r['baslangic']), date.fromisoformat(r['bitis']))
+            self.assertIsNotNone(http_url(r['kaynak_url'], field='kaynak_url'))
         cent = lambda x, m=ROUND_HALF_UP: x.quantize(D("0.01"), m)
         jan = {}
         for r in rows:
@@ -171,7 +220,7 @@ class TablesTest(unittest.TestCase):
             self.assertEqual(D(r["net_agi_haric"]) + cent(jan[y] * D("0.075")), D(r["net_agi_dahil"]), r)  # bekar AGİ
 
     def test_asgari_ucret_periods(self):
-        from actuaryllm_mcp.tazminat import asgari_ucret
+        from actuaryllm_mcp.tazminat import asgari_ucret, _wage_rows
         r = asgari_ucret(baslangic="2023-05-01", bitis="2024-02-01")
         self.assertEqual([(p["baslangic"], p["bitis"], p["aylik_net"]) for p in r["gelir_donemleri"]],
                          [("2023-05-01", "2023-07-01", "8506.80"), ("2023-07-01", "2024-01-01", "11402.32"),
@@ -179,8 +228,10 @@ class TablesTest(unittest.TestCase):
         self.assertEqual(asgari_ucret(baslangic="2026-03-01")["gelir_donemleri"][0]["aylik_net"], "28075.50")
         self.assertEqual(asgari_ucret(baslangic="2016-05-01", agi_dahil=True)["gelir_donemleri"][0]["aylik_net"], "1300.99")
         self.assertEqual(asgari_ucret(baslangic="2016-05-01", agi_dahil=False)["gelir_donemleri"][0]["aylik_net"], "1177.46")
+        after_last = _wage_rows()[-1]['_b'] + timedelta(days=1)
         for bad in ({"baslangic": "2016-05-01"}, {"baslangic": "2007-12-01", "agi_dahil": False},
-                    {"baslangic": "2026-12-01", "bitis": "2027-02-01"}, {"baslangic": "2024-02-01", "bitis": "2024-01-01"}):
+                    {"baslangic": after_last.isoformat(), "bitis": (after_last + timedelta(days=30)).isoformat()},
+                    {"baslangic": "2024-02-01", "bitis": "2024-01-01"}):
             with self.assertRaises(InputError):
                 asgari_ucret(**bad)
 
@@ -256,6 +307,343 @@ class TablesTest(unittest.TestCase):
         auto = is_goremezlik(**args)
         self.assertEqual(auto["tazminat"], is_goremezlik(**args, pasif_aylik_net="28075.50")["tazminat"])
         self.assertTrue(any("28075.50" in n for n in auto["varsayimlar"]))
+
+
+class ApprovedBoundaryTest(unittest.TestCase):
+    """P0B: onaylı sınır testleri — takvim yaşı, gelir örtüşmesi, tam sayı/bool, etiket, pasif ücret, varsayım."""
+
+    def test_age_boundary_calendar_and_leap_day(self):
+        # is_goremezlik: 18 yaş eşiği tamamlanmış takvim yaşıyla. Çalışan reşit değilse geçici dilim %100.
+        is_base = dict(cinsiyet="erkek", dogum_tarihi="2001-01-01", kaza_tarihi="2018-12-31",
+                       hesap_tarihi="2019-06-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                       pasif_aylik_net="1000", aktif_donem_sonu_yasi=60, bakiye_omur_yil="2",
+                       gelir_donemleri=[dict(baslangic="2018-12-31", bitis="2019-06-01", aylik_net="2000")],
+                       gecici_is_goremezlik_gun=1)
+        with self.assertRaisesRegex(InputError, "18 yaşından küçük"):
+            is_goremezlik(**is_base)
+        ok = is_goremezlik(**{**is_base, "kaza_tarihi": "2019-01-01",
+                              "gelir_donemleri": [dict(baslangic="2019-01-01", bitis="2019-06-01", aylik_net="2000")]})
+        # Reşit (18): geçici dilim %100 etiketi görünür (calisiyor varsayılan false).
+        self.assertEqual(ok["bilinen_donem"][0]["donem"], "geçici iş göremezlik (%100)")
+        # 17 yaş çalışan: geçici dilim yine %100 (kaza_tarihinde_calisiyor=true).
+        ok_minor = is_goremezlik(**{**is_base, "kaza_tarihinde_calisiyor": True})
+        self.assertEqual(ok_minor["bilinen_donem"][0]["donem"], "geçici iş göremezlik (%100)")
+        # Artık gün doğumlu: 2004-02-29, kaza 2022-02-28 → 17 yaş (fail), 2022-03-01 → 18 yaş (pass).
+        leap_base = dict(cinsiyet="erkek", dogum_tarihi="2004-02-29", kaza_tarihi="2022-02-28",
+                        hesap_tarihi="2023-01-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                        pasif_aylik_net="1000", aktif_donem_sonu_yasi=60, bakiye_omur_yil="2",
+                        gelir_donemleri=[dict(baslangic="2022-02-28", bitis="2023-01-01", aylik_net="2000")],
+                        gecici_is_goremezlik_gun=1)
+        with self.assertRaisesRegex(InputError, "18 yaşından küçük"):
+            is_goremezlik(**leap_base)
+        ok2 = is_goremezlik(**{**leap_base, "kaza_tarihi": "2022-03-01",
+                               "gelir_donemleri": [dict(baslangic="2022-03-01", bitis="2023-01-01", aylik_net="2000")]})
+        self.assertEqual(ok2["bilinen_donem"][0]["donem"], "geçici iş göremezlik (%100)")
+        # Artık gün doğumlu aktif dönem sonu 19 yaş: 2004-02-29 + 19 = 2023-02-28 (artık olmayan yılda 28).
+        leap_active = is_goremezlik(cinsiyet="erkek", dogum_tarihi="2004-02-29", kaza_tarihi="2023-03-01",
+                                    hesap_tarihi="2024-01-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                                    pasif_aylik_net="1000", aktif_donem_sonu_yasi=19, bakiye_omur_yil="2",
+                                    gelir_donemleri=[dict(baslangic="2023-03-01", bitis="2024-01-01", aylik_net="2000")])
+        self.assertEqual(leap_active["aktif_donem_sonu"], "2023-02-28")
+        # destekten_yoksun_kalma: 18 yaş eşiği; destek_gelir_baslangic_yasi yoksa fail.
+        sup_minor = dict(destek_cinsiyet="erkek", destek_dogum_tarihi="2001-01-01", olum_tarihi="2018-12-31",
+                         hesap_tarihi="2019-06-01", son_aylik_net="2000", pasif_donem_destegi=False,
+                         gelir_donemleri=[dict(baslangic="2018-12-31", bitis="2019-06-01", aylik_net="2000")],
+                         hak_sahipleri=[dict(etiket="anne", tip="anne", cinsiyet="kadin", dogum_tarihi="1970-01-01")])
+        with self.assertRaisesRegex(InputError, "18 yaşından küçük"):
+            destekten_yoksun_kalma(**sup_minor)
+        ok3 = destekten_yoksun_kalma(**{**sup_minor, "olum_tarihi": "2019-01-01", "destek_gelir_baslangic_yasi": 18,
+                                        "gelir_donemleri": [dict(baslangic="2019-01-01", bitis="2019-06-01", aylik_net="2000")]})
+        self.assertTrue(ok3["hak_sahipleri"])
+        # Destek artık gün eşiği: 2004-02-29 doğum, ölüm 2022-02-28 → 17 (fail), 2022-03-01 → 18 (pass).
+        sup_leap = dict(destek_cinsiyet="erkek", destek_dogum_tarihi="2004-02-29", olum_tarihi="2022-02-28",
+                        hesap_tarihi="2023-01-01", son_aylik_net="2000", pasif_donem_destegi=False,
+                        gelir_donemleri=[dict(baslangic="2022-02-28", bitis="2023-01-01", aylik_net="2000")],
+                        hak_sahipleri=[dict(etiket="anne", tip="anne", cinsiyet="kadin", dogum_tarihi="1970-01-01")])
+        with self.assertRaisesRegex(InputError, "18 yaşından küçük"):
+            destekten_yoksun_kalma(**sup_leap)
+        ok4 = destekten_yoksun_kalma(**{**sup_leap, "olum_tarihi": "2022-03-01",
+                                        "gelir_donemleri": [dict(baslangic="2022-03-01", bitis="2023-01-01", aylik_net="2000")]})
+        self.assertTrue(ok4["hak_sahipleri"])
+
+    def test_income_overlap_and_adjacent_boundaries(self):
+        # İki bitişik yarı-açık dönem + dış kırpma; alanları kırpılmamış girdiyle karşılaştır.
+        base = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2023-01-01",
+                    hesap_tarihi="2025-01-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                    pasif_aylik_net="1000", aktif_donem_sonu_yasi=60, bakiye_omur_yil="2")
+        adjacent = [dict(baslangic="2023-01-01", bitis="2024-01-01", aylik_net="2000"),
+                    dict(baslangic="2024-01-01", bitis="2025-01-01", aylik_net="3000")]
+        r = is_goremezlik(**{**base, "gelir_donemleri": adjacent})
+        self.assertEqual(len(r["bilinen_donem"]), 2)
+        # Alanlar kırpılmamış girdiyle birebir (tutar hariç, para hesabı değil).
+        for got, inp in zip(r["bilinen_donem"], adjacent):
+            self.assertEqual(got["baslangic"], inp["baslangic"])
+            self.assertEqual(got["bitis"], inp["bitis"])
+            self.assertEqual(got["aylik_net"], inp["aylik_net"])
+        # Dış kırpma: hesap 2024-06-01, ikinci dönem kırpılır; ilk dönem tam.
+        r2 = is_goremezlik(**{**base, "hesap_tarihi": "2024-06-01", "bakiye_omur_yil": "1",
+                              "gelir_donemleri": [dict(baslangic="2023-01-01", bitis="2024-01-01", aylik_net="2000"),
+                                                  dict(baslangic="2024-01-01", bitis="2025-01-01", aylik_net="3000")]})
+        self.assertEqual(r2["bilinen_donem"][0]["baslangic"], "2023-01-01")
+        self.assertEqual(r2["bilinen_donem"][0]["bitis"], "2024-01-01")
+        self.assertEqual(r2["bilinen_donem"][1]["baslangic"], "2024-01-01")
+        self.assertEqual(r2["bilinen_donem"][1]["bitis"], "2024-06-01")  # kırpılmış bitiş
+        # Destek: aynı bitişik dönemler.
+        sup = dict(destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01", olum_tarihi="2023-01-01",
+                   hesap_tarihi="2025-01-01", son_aylik_net="2000", pasif_donem_destegi=False,
+                   aktif_donem_sonu_yasi=60, bakiye_omur_yil="2",
+                   hak_sahipleri=[dict(etiket="es", tip="es", cinsiyet="kadin", dogum_tarihi="1990-01-01",
+                                       evlenme_ihtimali_orani=0)])
+        rs = destekten_yoksun_kalma(**{**sup, "gelir_donemleri": adjacent})
+        known = [d for d in rs["hak_sahipleri"][0]["dilimler"] if d["donem"] == "bilinen dönem"]
+        self.assertEqual(len(known), 2)
+        # Boşluk, örtüşme, yinelenen, ters sıra, sıfır uzunluk — her biri tam girdi ve kesin neden.
+        for bad, reason in [
+            ([dict(baslangic="2023-06-01", bitis="2025-01-01", aylik_net="2000")], "boşluk bırakıyor"),
+            ([dict(baslangic="2023-01-01", bitis="2024-06-01", aylik_net="2000"),
+              dict(baslangic="2024-01-01", bitis="2025-01-01", aylik_net="3000")], "çakışan"),
+            ([dict(baslangic="2023-01-01", bitis="2024-01-01", aylik_net="2000"),
+              dict(baslangic="2023-01-01", bitis="2024-01-01", aylik_net="3000")], "çakışan"),
+            ([dict(baslangic="2024-01-01", bitis="2023-01-01", aylik_net="2000")], "başlangıcından sonra"),
+            ([dict(baslangic="2023-01-01", bitis="2023-01-01", aylik_net="2000")], "başlangıcından sonra"),
+        ]:
+            with self.subTest(reason=reason):
+                with self.assertRaisesRegex(InputError, reason):
+                    is_goremezlik(**{**base, "gelir_donemleri": bad})
+
+    def test_zero_length_known_period(self):
+        # Aynı gün [] → hesap=kaza → boş liste geçerli.
+        base = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
+                    hesap_tarihi="2024-01-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                    pasif_aylik_net="1000", aktif_donem_sonu_yasi=60, bakiye_omur_yil="2")
+        r = is_goremezlik(**{**base, "gelir_donemleri": []})
+        self.assertEqual(r["bilinen_donem"], [])
+        with self.assertRaises(InputError):
+            is_goremezlik(**{**base, "hesap_tarihi": "2024-01-02", "gelir_donemleri": []})
+        sup = dict(destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01", olum_tarihi="2024-01-01",
+                   hesap_tarihi="2024-01-01", son_aylik_net="2000", pasif_donem_destegi=False,
+                   hak_sahipleri=[dict(etiket="es", tip="es", cinsiyet="kadin", dogum_tarihi="1990-01-01")])
+        r2 = destekten_yoksun_kalma(**{**sup, "gelir_donemleri": []})
+        self.assertTrue(r2["hak_sahipleri"])
+        with self.assertRaises(InputError):
+            destekten_yoksun_kalma(**{**sup, "hesap_tarihi": "2024-01-02", "gelir_donemleri": []})
+
+    def test_integer_boolean_and_null_boundaries(self):
+        base = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
+                    hesap_tarihi="2026-01-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                    pasif_aylik_net="1000", aktif_donem_sonu_yasi=60, bakiye_omur_yil="2",
+                    gelir_donemleri=[dict(baslangic="2024-01-01", bitis="2026-01-01", aylik_net="2000")])
+        # Dört tam-sayı alanı: gecici_is_goremezlik_gun, aktif_donem_sonu_yasi, destek_gelir_baslangic_yasi, destek_bitis_yasi.
+        for field, bad, fixture in [
+            ("gecici_is_goremezlik_gun", "1.5", {**base}),
+            ("aktif_donem_sonu_yasi", "60.5", {**base}),
+        ]:
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(InputError, f"{field} tam sayı olmalı"):
+                    is_goremezlik(**{**fixture, field: bad})
+        # destek_gelir_baslangic_yasi (yetişkin destek: kullanılmayan tam sayı doğrulaması).
+        sup_adult = dict(destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01", olum_tarihi="2024-01-01",
+                         hesap_tarihi="2025-01-01", son_aylik_net="2000", pasif_donem_destegi=False,
+                         gelir_donemleri=[dict(baslangic="2024-01-01", bitis="2025-01-01", aylik_net="2000")],
+                         hak_sahipleri=[dict(etiket="es", tip="es", cinsiyet="kadin", dogum_tarihi="1990-01-01",
+                                             evlenme_ihtimali_orani=0)])
+        with self.assertRaisesRegex(InputError, "destek_gelir_baslangic_yasi tam sayı olmalı"):
+            destekten_yoksun_kalma(**{**sup_adult, "destek_gelir_baslangic_yasi": "18.5"})
+        # destek_bitis_yasi (yetişkin eş: kullanılmayan tam sayı doğrulaması; üst düzeyde değil).
+        with self.assertRaisesRegex(InputError, "destek_bitis_yasi tam sayı olmalı"):
+            destekten_yoksun_kalma(**{**sup_adult, "hak_sahipleri": [{**sup_adult["hak_sahipleri"][0], "destek_bitis_yasi": "60.5"}]})
+        # destek_bitis_yasi (çocuk): kullanılan tam sayı.
+        sup_child = {**sup_adult, "hak_sahipleri": [dict(etiket="cocuk", tip="cocuk", cinsiyet="erkek",
+                                                         dogum_tarihi="2010-01-01", destek_bitis_yasi="18.5")]}
+        with self.assertRaisesRegex(InputError, "destek_bitis_yasi tam sayı olmalı"):
+            destekten_yoksun_kalma(**sup_child)
+        # Bool alanları: string → InputError; gerçek bool → çalışır.
+        for field, fixture, kwargs in [
+            ("kaza_tarihinde_calisiyor", base, {}),
+            ("varsayimsal", sup_adult, {"hak_sahipleri": sup_adult["hak_sahipleri"] + [
+                dict(etiket="es_v", tip="es", cinsiyet="kadin", dogum_tarihi="1990-01-01",
+                     varsayimsal="true", baslangic_tarihi="2026-01-01")]}),
+            ("yuksek_ogrenim", sup_adult, {"hak_sahipleri": [dict(etiket="cocuk", tip="cocuk", cinsiyet="erkek",
+                                                                  dogum_tarihi="2010-01-01", yuksek_ogrenim="true")]}),
+            ("pasif_donem_destegi", sup_adult, {}),
+        ]:
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(InputError, f"{field} (true ya da false|zorunlu)"):
+                    if field == "pasif_donem_destegi":
+                        destekten_yoksun_kalma(**{**fixture, **kwargs, field: "true"})
+                    else:
+                        destekten_yoksun_kalma(**{**fixture, **kwargs}) if field != "kaza_tarihinde_calisiyor" else is_goremezlik(**{**fixture, **kwargs, field: "true"})
+        # Varsayımsal gerçek bool ile baslangic_tarihi verilince çalışır (yalnız varsayımsal eş, gerçek eş yok).
+        ok_hyp = destekten_yoksun_kalma(**{**sup_adult, "hak_sahipleri": [
+            dict(etiket="es_v", tip="es", cinsiyet="kadin", dogum_tarihi="1990-01-01",
+                 varsayimsal=True, baslangic_tarihi="2026-01-01")]})
+        self.assertEqual(ok_hyp["hak_sahipleri"], [])  # yalnız varsayımsal → gerçek hak sahibi yok
+        # pasif_donem_destegi verilmezse InputError (zorunlu).
+        with self.assertRaisesRegex(InputError, "pasif_donem_destegi zorunlu"):
+            destekten_yoksun_kalma(**{k: v for k, v in sup_adult.items() if k != "pasif_donem_destegi"})
+        # Geçerli bool: kaza_tarihinde_calisiyor=True çalışır.
+        self.assertTrue(is_goremezlik(**{**base, "kaza_tarihinde_calisiyor": True})["tazminat"])
+        # Atlanan (verilmemiş) null pasif default aynı.
+        args_null = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
+                         hesap_tarihi="2026-01-01", surekli_maluliyet_orani="0.10", son_aylik_net="28075.50",
+                         pasif_aylik_net=None,
+                         gelir_donemleri=[dict(baslangic="2024-01-01", bitis="2026-01-01", aylik_net="20000")])
+        auto = is_goremezlik(**args_null)
+        self.assertEqual(auto["tazminat"], is_goremezlik(**{**args_null, "pasif_aylik_net": "28075.50"})["tazminat"])
+
+    def test_optional_boolean_null_defaults(self):
+        def disability(**fields):
+            return is_goremezlik(**{**IsGoremezlikTest.BASE, **fields})
+
+        def support(**fields):
+            spouse, child = DestekTest.BASE["hak_sahipleri"]
+            return destekten_yoksun_kalma(**{**DestekTest.BASE, "hak_sahipleri": [spouse, {**child, **fields}]})
+
+        for calculate, field in ((disability, "kaza_tarihinde_calisiyor"),
+                                 (support, "varsayimsal"), (support, "yuksek_ogrenim")):
+            expected = calculate()
+            for value in (None, False, "true", 1, 0, ""):
+                with self.subTest(field=field, value=value):
+                    if value is None or value is False:
+                        self.assertEqual(calculate(**{field: value}), expected)
+                    else:
+                        with self.assertRaisesRegex(InputError, f"{field} true ya da false"):
+                            calculate(**{field: value})
+
+    def test_deduction_label_boundaries(self):
+        base = dict(destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01", olum_tarihi="2024-01-01",
+                    hesap_tarihi="2025-01-01", son_aylik_net="2000", pasif_donem_destegi=False,
+                    gelir_donemleri=[dict(baslangic="2024-01-01", bitis="2025-01-01", aylik_net="2000")],
+                    hak_sahipleri=[dict(etiket="es", tip="es", cinsiyet="kadin", dogum_tarihi="1990-01-01",
+                                        evlenme_ihtimali_orani=0)])
+        # Her iki harita için bilinmeyen etiket → InputError.
+        for field in ("sgk_pesin_sermaye_degeri", "onceki_odemeler_guncel"):
+            with self.subTest(field=field):
+                with self.assertRaisesRegex(InputError, f"{field}: yalnız gerçek hak sahibi etiketleri"):
+                    destekten_yoksun_kalma(**{**base, field: {"yok": "100"}})
+        # Bozuk (bool değerli) harita → InputError (nesne değil).
+        for field in ("sgk_pesin_sermaye_degeri", "onceki_odemeler_guncel"):
+            with self.subTest(field=field, bad="bool"):
+                with self.assertRaisesRegex(InputError, "nesnesi olmalı"):
+                    destekten_yoksun_kalma(**{**base, field: False})
+        # None default → boş harita gibi davranır (hata yok).
+        ok_none = destekten_yoksun_kalma(**{**base, "sgk_pesin_sermaye_degeri": None, "onceki_odemeler_guncel": None})
+        self.assertTrue(ok_none["hak_sahipleri"])
+        # Varsayımsal çocuk eklemeden önce geçerli hyp success.
+        sup_hyp = {**base, "hak_sahipleri": base["hak_sahipleri"] + [
+            dict(etiket="cocuk_v", tip="cocuk", cinsiyet="erkek", dogum_tarihi="2010-01-01",
+                 varsayimsal=True, baslangic_tarihi="2026-01-01")]}
+        r = destekten_yoksun_kalma(**sup_hyp)
+        self.assertEqual([p["etiket"] for p in r["hak_sahipleri"]], ["es"])
+        # Varsayımsal etiketle sgk → InputError (yalnız gerçek etiket).
+        with self.assertRaisesRegex(InputError, "yalnız gerçek hak sahibi etiketleri"):
+            destekten_yoksun_kalma(**{**sup_hyp, "sgk_pesin_sermaye_degeri": {"cocuk_v": "50"}})
+        # Varsayımsal etiketle onceki_odemeler → InputError (SGK ile aynı kural).
+        with self.assertRaisesRegex(InputError, "yalnız gerçek hak sahibi etiketleri"):
+            destekten_yoksun_kalma(**{**sup_hyp, "onceki_odemeler_guncel": {"cocuk_v": "50"}})
+        # Geçerli gerçek etiketle kesin indirim uygulanır.
+        r2 = destekten_yoksun_kalma(**{**base, "sgk_pesin_sermaye_degeri": {"es": "100"},
+                                       "onceki_odemeler_guncel": {"es": "50"}})
+        steps = r2["hak_sahipleri"][0]["indirimler"]
+        self.assertLess(D(steps[-1]["tutar"]), D(steps[0]["tutar"]))
+
+    def test_passive_wage_lookup_boundaries(self):
+        from unittest.mock import patch
+        # 2027-01-02 hesap, 2026-12-31 olay: pasif segment yok (kısa ömür) → tablo aranmaz.
+        base = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2026-12-31",
+                    hesap_tarihi="2027-01-02", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                    aktif_donem_sonu_yasi=60, bakiye_omur_yil="1",
+                    gelir_donemleri=[dict(baslangic="2026-12-31", bitis="2027-01-02", aylik_net="2000")])
+        with patch("actuaryllm_mcp.tazminat._wage_at", side_effect=AssertionError("passive wage lookup")):
+            r = is_goremezlik(**{**base, "pasif_aylik_net": None})
+            self.assertFalse(any("asgari ücret" in n for n in r["varsayimlar"]))
+        # Pasif gerekli ama tablo dışı → InputError (aktif yaş 60, uzun ömür).
+        with self.assertRaises(InputError):
+            is_goremezlik(**{**base, "bakiye_omur_yil": "40", "pasif_aylik_net": None})
+        # 2021 pasif AGİ hatası.
+        with self.assertRaises(InputError):
+            is_goremezlik(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2020-01-01",
+                          hesap_tarihi="2021-06-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                          aktif_donem_sonu_yasi=60, bakiye_omur_yil="40",
+                          gelir_donemleri=[dict(baslangic="2020-01-01", bitis="2021-06-01", aylik_net="2000")],
+                          pasif_aylik_net=None)
+        # 2026: pasif null vs açık mevcut ücret aynı.
+        args = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
+                    hesap_tarihi="2026-01-01", surekli_maluliyet_orani="0.10", son_aylik_net="28075.50",
+                    gelir_donemleri=[dict(baslangic="2024-01-01", bitis="2026-01-01", aylik_net="20000")])
+        auto = is_goremezlik(**args)
+        self.assertEqual(auto["tazminat"], is_goremezlik(**{**args, "pasif_aylik_net": "28075.50"})["tazminat"])
+        # Destek: pasif false → tablo aranmaz (uzun ömür olsa bile).
+        sup = dict(destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01", olum_tarihi="2024-01-01",
+                   hesap_tarihi="2025-01-01", son_aylik_net="2000", pasif_donem_destegi=False,
+                   aktif_donem_sonu_yasi=60, bakiye_omur_yil="40",
+                   gelir_donemleri=[dict(baslangic="2024-01-01", bitis="2025-01-01", aylik_net="2000")],
+                   hak_sahipleri=[dict(etiket="es", tip="es", cinsiyet="kadin", dogum_tarihi="1990-01-01",
+                                       evlenme_ihtimali_orani=0)])
+        with patch("actuaryllm_mcp.tazminat._wage_at", side_effect=AssertionError("passive wage lookup")):
+            r2 = destekten_yoksun_kalma(**sup)
+            self.assertFalse(any("asgari ücret" in n for n in r2["varsayimlar"]))
+        # Destek: pasif true + kısa ömür → gerçek hak sahibi pasif dilimi yok → tablo aranmaz.
+        sup_short = {**sup, "pasif_donem_destegi": True, "bakiye_omur_yil": "1"}
+        with patch("actuaryllm_mcp.tazminat._wage_at", side_effect=AssertionError("passive wage lookup")):
+            r3 = destekten_yoksun_kalma(**sup_short)
+            self.assertFalse(any("asgari ücret" in n for n in r3["varsayimlar"]))
+        # Destek: pasif true + yalnız gerçek çocuk (genç yetişkin, aktif öncesi biter) → tablo aranmaz.
+        sup_child_only = {**sup, "pasif_donem_destegi": True, "bakiye_omur_yil": "40",
+                          "hak_sahipleri": [dict(etiket="cocuk", tip="cocuk", cinsiyet="erkek",
+                                                 dogum_tarihi="2010-01-01")]}
+        with patch("actuaryllm_mcp.tazminat._wage_at", side_effect=AssertionError("passive wage lookup")):
+            r4 = destekten_yoksun_kalma(**sup_child_only)
+            self.assertFalse(any("asgari ücret" in n for n in r4["varsayimlar"]))
+        # Destek: pasif true + uzun ömür + gerçek eş → tablo aranır ( kapsam hatası).
+        sup_long = {**sup, "pasif_donem_destegi": True, "bakiye_omur_yil": "40"}
+        with self.assertRaises(InputError):
+            destekten_yoksun_kalma(**{**sup_long, "hesap_tarihi": "2027-01-02",
+                                      "gelir_donemleri": [dict(baslangic="2024-01-01", bitis="2027-01-02", aylik_net="2000")]})
+
+    def test_assumptions_distinguish_calendar_age_and_trh_year(self):
+        is_r = is_goremezlik(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
+                             hesap_tarihi="2026-01-01", surekli_maluliyet_orani="0.10", son_aylik_net="22000",
+                             pasif_aylik_net="22000",
+                             gelir_donemleri=[dict(baslangic="2024-01-01", bitis="2026-01-01", aylik_net="20000")])
+        notes = is_r["varsayimlar"]
+        self.assertTrue(any("18 yaş eşiği tamamlanmış takvim yaşıyla" in n for n in notes))
+        self.assertTrue(any("TRH 2010 kesirli yaşı için yıl 365,25" in n for n in notes))
+        self.assertTrue(any("Süre hesabında yıl 365 gün" in n for n in notes))
+        self.assertFalse(any("Yıl 365 gün, yaş 365,25 gün kabul edildi" in n for n in notes))
+        sup_r = destekten_yoksun_kalma(destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01",
+                                       olum_tarihi="2024-01-01", hesap_tarihi="2025-01-01",
+                                       son_aylik_net="20000", pasif_donem_destegi=False,
+                                       gelir_donemleri=[dict(baslangic="2024-01-01", bitis="2025-01-01", aylik_net="20000")],
+                                       hak_sahipleri=[dict(etiket="es", tip="es", cinsiyet="kadin",
+                                                           dogum_tarihi="1990-01-01", evlenme_ihtimali_orani=0)])
+        sup_notes = sup_r["varsayimlar"]
+        self.assertTrue(any("18 yaş eşiği tamamlanmış takvim yaşıyla" in n for n in sup_notes))
+        self.assertTrue(any("TRH 2010 kesirli yaşı için yıl 365,25" in n for n in sup_notes))
+
+    def test_existing_synthetic_amounts_and_reductions_unchanged(self):
+        r = is_goremezlik(**{**_regression_base(), **_regression_is_extras()})
+        steps = [s["tutar"] for s in r["indirimler"]]
+        self.assertEqual(steps, ["3600.00", "1800.00", "1440.00", "1080.00", "1030.00", "960.00"])
+        self.assertEqual(r["tazminat"], "960.00")
+        self.assertEqual([s["adim"] for s in r["indirimler"]],
+                         ["gerçek zarar", "sorumlu tarafın kusur oranı (0.5)", "hatır taşıması indirimi (0.2)",
+                          "müterafik kusur indirimi (0.25)", "− rücuya tabi SGK peşin sermaye değeri",
+                          "− güncellenmiş önceki ödemeler"])
+        r2 = destekten_yoksun_kalma(**{**_regression_base(), **_regression_support_extras()})
+        spouse = r2["hak_sahipleri"][0]
+        steps2 = [s["tutar"] for s in spouse["indirimler"]]
+        self.assertEqual(steps2, ["18000.00", "9000.00", "7200.00", "5400.00", "5000.00", "4800.00"])
+        self.assertEqual(r2["toplam_tazminat"], "4800.00")
+
+    def test_date_replace_overflow_raises_input_error(self):
+        # date.replace yıl taşması → OverflowError → InputError (decorator).
+        # 9950-01-01 doğum, 9985-01-01 kaza, 9986-01-01 hesap; aktif 60 → 10010 > 9999.
+        with self.assertRaisesRegex(InputError, "aralığının dışında"):
+            is_goremezlik(cinsiyet="erkek", dogum_tarihi="9950-01-01", kaza_tarihi="9985-01-01",
+                          hesap_tarihi="9986-01-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+                          pasif_aylik_net="1000", aktif_donem_sonu_yasi=60, bakiye_omur_yil="2",
+                          gelir_donemleri=[dict(baslangic="9985-01-01", bitis="9986-01-01", aylik_net="2000")])
 
 
 if __name__ == "__main__":

@@ -15,9 +15,10 @@ from __future__ import annotations
 
 import json
 from datetime import date, timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, DecimalException
+from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from actuaryllm.storage import InputError
 
@@ -74,6 +75,17 @@ def _wage_at(when: date) -> dict[str, Any]:
     raise InputError(f"Asgari ücret tablosu {rows[0]['baslangic']} – {rows[-1]['bitis']} arasını kapsar; {when} bu aralığın dışında.")
 
 
+def _calculation_input_errors(fn: Callable[..., dict[str, Any]]) -> Callable[..., dict[str, Any]]:
+    @wraps(fn)
+    def wrapped(**args: Any) -> dict[str, Any]:
+        try:
+            return fn(**args)
+        except (DecimalException, OverflowError) as exc:
+            raise InputError("Tutar veya tarih hesaplama aralığının dışında.") from exc
+    return wrapped
+
+
+@_calculation_input_errors
 def asgari_ucret(**args: Any) -> dict[str, Any]:
     """Tarih aralığındaki aylık asgari ücret dönemleri; çıktı doğrudan gelir_donemleri olarak verilebilir."""
     start = _date(args.get("baslangic"), "baslangic")
@@ -88,23 +100,26 @@ def asgari_ucret(**args: Any) -> dict[str, Any]:
                          "kararlarda gelire katılıp katılmayacağı konusunda açık kural bulunamadı.")
     _wage_at(start)
     _wage_at(end - timedelta(days=1))
-    out = []
+    out, sources = [], []
     for r in _wage_rows():
         a, b = max(r["_a"], start), min(r["_b"] + timedelta(days=1), end)  # dönemler [a, b)
         if b > a:
             net = r["net_agi_dahil"] if agi and r["net_agi_dahil"] else r["net_agi_haric"]
             out.append({"baslangic": str(a), "bitis": str(b), "aylik_net": net, "aylik_brut": r["brut"]})
+            sources.append({"baslangic": str(a), "bitis": str(b), "url": r["kaynak_url"]})
     meta = _json_table("asgari_ucret.json")
     agi_note = "yok (2022'den beri)" if start >= AGI_END else ("dahil" if agi else "hariç") + (
         " (yalnız 2022 öncesi dönemlerde; 2022'den beri AGİ yok)" if end > AGI_END else "")
-    return {"gelir_donemleri": out, "agi": agi_note,
+    return {"gelir_donemleri": out, "kaynaklar": sources, "agi": agi_note,
             "kaynak": meta["source"], "erisim": meta["accessed"],
             "not": "bitis günü dahil değildir (gelir_donemleri ile aynı); 16 yaş üstü işçi asgari ücreti."}
 
 
-def _default_pasif(args: dict[str, Any], hesap: date, notes: list[str]) -> Decimal:
+def _default_pasif(args: dict[str, Any], hesap: date, notes: list[str], *, needed: bool) -> Decimal | None:
     if args.get("pasif_aylik_net") is not None:
         return _d(args["pasif_aylik_net"], "pasif_aylik_net", lo="0")
+    if not needed:
+        return None
     if hesap < AGI_END:
         raise InputError("pasif_aylik_net verilmedi ve hesap tarihi 2022 öncesi (AGİ dönemi): net asgari ücreti AGİ seçimiyle "
                          "asgari_ucret aracından alıp verin.")
@@ -138,6 +153,22 @@ def _d(value: Any, name: str, *, lo: str | None = None, hi: str | None = None) -
     if not x.is_finite() or (lo is not None and x < Decimal(lo)) or (hi is not None and x > Decimal(hi)):
         raise InputError(f"{name} {lo}–{hi} aralığında olmalı.")
     return x
+
+
+def _whole(value: Any, name: str, *, lo: str | None = None, hi: str | None = None) -> Decimal:
+    x = _d(value, name, lo=lo, hi=hi)
+    if x != x.to_integral_value():
+        raise InputError(f"{name} tam sayı olmalı.")
+    return x
+
+
+def _bool_arg(args: dict[str, Any], name: str, default: bool = False) -> bool:
+    value = args.get(name)
+    if value is None:
+        return default
+    if type(value) is not bool:
+        raise InputError(f"{name} true ya da false olmalı.")
+    return value
 
 
 def _date(value: Any, name: str) -> date:
@@ -185,21 +216,33 @@ def _birthday(birth: date, age: int) -> date:
         return birth.replace(year=birth.year + age, day=28)
 
 
+def _checked_birthday(birth: date, age: int) -> date:
+    if birth.year + age > date.max.year:
+        raise OverflowError("Takvim yılı aralık dışında.")
+    return _birthday(birth, age)
+
+
 def _money(x: Decimal) -> str:
     return str(x.quantize(CENT, ROUND_HALF_UP))
 
 
 def _known_income(periods: Any, start: date, end: date) -> list[tuple[date, date, Decimal]]:
     """Bilinen dönem gelir dilimleri; [start, end) aralığını boşluksuz kaplamalı."""
-    if not isinstance(periods, list) or not periods:
+    if not isinstance(periods, list) or (not periods and start != end):
         raise InputError("gelir_donemleri boş olmayan liste olmalı: [{baslangic, bitis, aylik_net}].")
     rows = []
     for p in periods:
         if not isinstance(p, dict):
             raise InputError("gelir_donemleri öğeleri nesne olmalı.")
-        rows.append((_date(p.get("baslangic"), "baslangic"), _date(p.get("bitis"), "bitis"),
-                     _d(p.get("aylik_net"), "aylik_net", lo="0")))
+        a = _date(p.get("baslangic"), "baslangic")
+        b = _date(p.get("bitis"), "bitis")
+        if b <= a:
+            raise InputError("gelir_donemleri bitişi başlangıcından sonra olmalı.")
+        rows.append((a, b, _d(p.get("aylik_net"), "aylik_net", lo="0")))
     rows.sort()
+    for (_, previous_end, _), (current_start, _, _) in zip(rows, rows[1:]):
+        if current_start < previous_end:
+            raise InputError("gelir_donemleri çakışan veya yinelenen kayıt içeriyor.")
     cur = start
     out = []
     for a, b, w in rows:
@@ -221,14 +264,15 @@ def _future_segments(start: date, aktif_end: date, life_end: date, son: Decimal,
     out, ratio, t = [], (1 + artis) / (1 + iskonto), 1
     year_start = start
     while year_start < life_end:
-        year_end = min(_birthday(start, t), life_end)
+        anniversary = _checked_birthday(start, t)
+        year_end = min(anniversary, life_end)
         points = [year_start] + ([aktif_end] if year_start < aktif_end < year_end else []) + [year_end]
         for a, b in zip(points, points[1:]):
             donem = "aktif" if a < aktif_end else "pasif"
             aylik = son if donem == "aktif" else pasif
             if aylik is None:
                 continue
-            full = a == year_start and b == _birthday(start, t)  # tam yıl dilimi: artık yılda da 1 yıl (Uzman B incelemesi)
+            full = a == year_start and b == anniversary  # tam yıl dilimi: artık yılda da 1 yıl (Uzman B incelemesi)
             years = Decimal(1) if full else Decimal((b - a).days) / YEAR_DAYS
             out.append({"baslangic": a, "bitis": b, "donem": donem, "yil": years, "aylik": aylik,
                         "katsayi": ratio ** t, "tutar": aylik * 12 * years * ratio ** t})
@@ -259,13 +303,14 @@ def _common(args: dict[str, Any]) -> dict[str, Decimal]:
     return {
         "artis": _d(args.get("artis_orani", "0.10"), "artis_orani", lo="0", hi="1"),
         "iskonto": _d(args.get("iskonto_orani", "0.10"), "iskonto_orani", lo="0", hi="1"),
-        "aktif_yas": _d(args.get("aktif_donem_sonu_yasi", 60), "aktif_donem_sonu_yasi", lo="1", hi="100"),
+        "aktif_yas": _whole(args.get("aktif_donem_sonu_yasi", 60), "aktif_donem_sonu_yasi", lo="1", hi="100"),
         "kusur": _d(args.get("sorumlu_kusur_orani", 1), "sorumlu_kusur_orani", lo="0", hi="1"),
         "hatir": _d(args.get("hatir_indirimi", 0), "hatir_indirimi", lo="0", hi="1"),
         "muterafik": _d(args.get("muterafik_kusur_indirimi", 0), "muterafik_kusur_indirimi", lo="0", hi="1"),
     }
 
 
+@_calculation_input_errors
 def is_goremezlik(**args: Any) -> dict[str, Any]:
     """Sürekli (ve isteğe bağlı geçici) iş göremezlik tazminatı."""
     c = _common(args)
@@ -276,17 +321,18 @@ def is_goremezlik(**args: Any) -> dict[str, Any]:
     if not birth < kaza <= hesap:
         raise InputError("Tarih sırası doğum < kaza ≤ hesap olmalı.")
     oran = _d(args.get("surekli_maluliyet_orani"), "surekli_maluliyet_orani", lo="0", hi="1")
-    gecici = int(_d(args.get("gecici_is_goremezlik_gun", 0), "gecici_is_goremezlik_gun", lo="0", hi="36500"))
+    gecici = int(_whole(args.get("gecici_is_goremezlik_gun", 0), "gecici_is_goremezlik_gun", lo="0", hi="36500"))
     son = _d(args.get("son_aylik_net"), "son_aylik_net", lo="0")
-    extra: list[str] = []
-    pasif = _default_pasif(args, hesap, extra)
+    calisiyor = _bool_arg(args, "kaza_tarihinde_calisiyor", default=False)
     yas = _age(birth, kaza)
-    if yas < 18 and gecici and args.get("kaza_tarihinde_calisiyor") is not True:
+    if _years(birth, kaza) < 18 and gecici and not calisiyor:
         raise InputError("Kaza tarihinde 18 yaşından küçük ve çalışmayan kişi için geçici iş göremezlik zararı doğmaz (4. HD); "
                          "çalışıyorsa kaza_tarihinde_calisiyor=true verin.")
     omur = _omur(args, yas, sex)
     life_end = _plus_years(kaza, omur)
-    aktif_end = _birthday(birth, int(c["aktif_yas"]))
+    aktif_end = _checked_birthday(birth, int(c["aktif_yas"]))
+    extra: list[str] = []
+    pasif = _default_pasif(args, hesap, extra, needed=max(hesap, aktif_end) < life_end)
     rows = []
     gecici_end = min(kaza + timedelta(days=gecici), hesap)
     for a, b, w in _known_income(args.get("gelir_donemleri"), kaza, hesap):
@@ -304,9 +350,12 @@ def is_goremezlik(**args: Any) -> dict[str, Any]:
     steps = _reductions(gross, c["kusur"], c["hatir"], c["muterafik"],
                         _d(args.get("sgk_pesin_sermaye_degeri", 0), "sgk_pesin_sermaye_degeri", lo="0") * sgk_oran,
                         _d(args.get("onceki_odemeler_guncel", 0), "onceki_odemeler_guncel", lo="0"))
+    life_source = "girdi" if args.get("bakiye_omur_yil") is not None else "TRH 2010"
+    life_method = "elle verilen bakiye ömür" if life_source == "girdi" else life_source
     return {
-        "yontem": "Yargıtay uygulaması: TRH 2010 + progresif rant (bilirkişi raporu yerine geçmez)",
+        "yontem": f"Yargıtay uygulaması: {life_method} + progresif rant (bilirkişi raporu yerine geçmez)",
         "kaza_tarihindeki_yas": str(yas.quantize(CENT)), "bakiye_omur_yil": str(omur.quantize(CENT)),
+        "bakiye_omur_kaynagi": life_source,
         "omur_sonu": str(life_end), "aktif_donem_sonu": str(aktif_end),
         "bilinen_donem": [_fmt(r) for r in rows], "bilinmeyen_donem": [_fmt(f) for f in future],
         "ozet": {"bilinen_donem": _money(sum((r["tutar"] for r in rows), Decimal(0))),
@@ -314,7 +363,8 @@ def is_goremezlik(**args: Any) -> dict[str, Any]:
                  "bilinmeyen_pasif": _money(sum((f["tutar"] for f in future if f["donem"] == "pasif"), Decimal(0)))},
         "indirimler": [{"adim": s["adim"], "tutar": _money(s["tutar"])} for s in steps],
         "tazminat": _money(steps[-1]["tutar"]),
-        "varsayimlar": _assumptions(c, ["trh2010", "kaza_yasi", "bilinen", "progresif", "aktif60", "indirim_sirasi", "sgk"]) + extra,
+        "varsayimlar": _assumptions(c, ["trh2010", "kaza_yasi", "bilinen", "progresif", "aktif60", "indirim_sirasi", "sgk"],
+                                    manual_life=life_source == "girdi") + extra,
     }
 
 
@@ -330,16 +380,23 @@ def _fmt(r: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _assumptions(c: dict[str, Decimal], keys: list[str]) -> list[str]:
+def _assumptions(c: dict[str, Decimal], keys: list[str], *, manual_life: bool = False) -> list[str]:
+    if manual_life:
+        keys = [k for k in keys if k not in ("trh2010", "kaza_yasi")]
     out = [SOURCES[k] for k in keys]
     if c["artis"] != Decimal("0.10") or c["iskonto"] != Decimal("0.10"):
         out.append(f"Artış {c['artis']} ve iskonto {c['iskonto']} varsayılandan (%10/%10) farklı verildi.")
     if c["aktif_yas"] != 60:
         out.append(f"Aktif dönem sonu {c['aktif_yas']} yaş verildi (varsayılan 60).")
-    out.append("Yıl 365 gün, yaş 365,25 gün kabul edildi; tutarlar kuruşa yuvarlandı.")
+    out.append("18 yaş eşiği tamamlanmış takvim yaşıyla belirlenir.")
+    out.append("TRH 2010 kesirli yaşı için yıl 365,25 gündür.")
+    out.append("Süre hesabında yıl 365 gün; tutarlar kuruşa yuvarlandı.")
+    if manual_life:
+        out.append("Bakiye ömür kullanıcı girdisinden alındı.")
     return out
 
 
+@_calculation_input_errors
 def destekten_yoksun_kalma(**args: Any) -> dict[str, Any]:
     """Destekten yoksun kalma tazminatı; hak sahibi başına."""
     c = _common(args)
@@ -349,25 +406,31 @@ def destekten_yoksun_kalma(**args: Any) -> dict[str, Any]:
     hesap = _date(args.get("hesap_tarihi"), "hesap_tarihi")
     if not birth < olum <= hesap:
         raise InputError("Tarih sırası doğum < ölüm ≤ hesap olmalı.")
-    if "pasif_donem_destegi" not in args or not isinstance(args["pasif_donem_destegi"], bool):
+    if "pasif_donem_destegi" not in args or type(args["pasif_donem_destegi"]) is not bool:
         raise InputError("pasif_donem_destegi zorunlu (true/false): kararlarda destekten yoksun kalmada pasif dönem için açık kural bulunamadı.")
+    pasif_donem = args["pasif_donem_destegi"]
     son = _d(args.get("son_aylik_net"), "son_aylik_net", lo="0")
-    extra: list[str] = []
-    pasif = _default_pasif(args, hesap, extra) if args["pasif_donem_destegi"] else None
     yas_olum = _age(birth, olum)
     omur = _omur(args, yas_olum, sex)
     life_end = _plus_years(olum, omur)
     gelir_bas = None
-    if yas_olum < 18:
+    if _years(birth, olum) < 18:
         if "destek_gelir_baslangic_yasi" not in args:
             raise InputError("Destek ölüm tarihinde 18 yaşından küçük: destek_gelir_baslangic_yasi zorunlu (4. HD: kazanç elde edeceği yaş, "
                              "kural olarak 18) ve yetistirme_gideri_indirimi verilebilir (4. HD uygulaması %5).")
-        gelir_bas = _birthday(birth, int(_d(args["destek_gelir_baslangic_yasi"], "destek_gelir_baslangic_yasi", lo="0", hi="30")))
-    aktif_end = _birthday(birth, int(c["aktif_yas"]))
+        gelir_bas = _checked_birthday(birth, int(_whole(args["destek_gelir_baslangic_yasi"], "destek_gelir_baslangic_yasi", lo="0", hi="30")))
+    elif args.get("destek_gelir_baslangic_yasi") is not None:
+        _whole(args["destek_gelir_baslangic_yasi"], "destek_gelir_baslangic_yasi")
+    aktif_end = _checked_birthday(birth, int(c["aktif_yas"]))
+    extra: list[str] = []
     yas_ref = args.get("evlenme_yas_tarihi", "hesap")
     if yas_ref not in ("hesap", "olum"):
         raise InputError("evlenme_yas_tarihi 'hesap' (rapor tarihi; 4. HD 920837400, HGK 2019/979) ya da 'olum' (olay tarihi; eski 17. HD) olmalı.")
     people = _beneficiaries(args.get("hak_sahipleri"), olum, life_end, hesap if yas_ref == "hesap" else olum, extra)
+    passive_start = max(hesap, aktif_end, gelir_bas or hesap)
+    needs_passive = any(max(passive_start, p["baslangic"]) < p["bitis"]
+                        for p in people if not p["varsayimsal"])
+    pasif = _default_pasif(args, hesap, extra, needed=needs_passive) if pasif_donem else None
     income = [{"baslangic": a, "bitis": b, "donem": "bilinen dönem", "aylik": w, "katsayi": Decimal(1),
                "tutar": w * 12 * Decimal((b - a).days) / YEAR_DAYS} for a, b, w in _known_income(args.get("gelir_donemleri"), olum, hesap)]
     income += _future_segments(hesap, aktif_end, life_end, son, pasif, c["artis"], c["iskonto"])
@@ -398,10 +461,16 @@ def destekten_yoksun_kalma(**args: Any) -> dict[str, Any]:
             amount = seg["tutar"] * share
             totals[p["etiket"]] += amount
             detail[p["etiket"]].append({**seg, "pay": share, "tutar": amount})
-    sgk = args.get("sgk_pesin_sermaye_degeri") or {}
-    onceki = args.get("onceki_odemeler_guncel") or {}
+    sgk = args.get("sgk_pesin_sermaye_degeri")
+    onceki = args.get("onceki_odemeler_guncel")
+    sgk = {} if sgk is None else sgk
+    onceki = {} if onceki is None else onceki
     if not isinstance(sgk, dict) or not isinstance(onceki, dict):
         raise InputError("sgk_pesin_sermaye_degeri ve onceki_odemeler_guncel {etiket: tutar} nesnesi olmalı.")
+    labels = {p["etiket"] for p in people if not p["varsayimsal"]}
+    for name, amounts in (("sgk_pesin_sermaye_degeri", sgk), ("onceki_odemeler_guncel", onceki)):
+        if amounts.keys() - labels:
+            raise InputError(f"{name}: yalnız gerçek hak sahibi etiketleri kullanılabilir.")
     results, grand = [], Decimal(0)
     for p in [q for q in people if not q["varsayimsal"]]:
         gross = totals[p["etiket"]]
@@ -422,15 +491,18 @@ def destekten_yoksun_kalma(**args: Any) -> dict[str, Any]:
                         "indirimler": [{"adim": s["adim"], "tutar": _money(s["tutar"])} for s in steps],
                         "tazminat": _money(steps[-1]["tutar"])})
     keys = ["trh2010", "kaza_yasi", "bilinen", "progresif", "aktif60", "pay", "cocuk_yas", "ana_baba", "indirim_sirasi", "sgk"]
-    notes = _assumptions(c, keys)
-    notes.append("Pasif dönem desteği: " + ("var (girdi)" if args["pasif_donem_destegi"] else "yok (girdi)") + "; kararlarda açık kural bulunamadı.")
+    life_source = "girdi" if args.get("bakiye_omur_yil") is not None else "TRH 2010"
+    notes = _assumptions(c, keys, manual_life=life_source == "girdi")
+    notes.append("Pasif dönem desteği: " + ("var (girdi)" if pasif_donem else "yok (girdi)") + "; kararlarda açık kural bulunamadı.")
     notes += extra
     if any(p["varsayimsal"] for p in people):
         notes.append("Varsayımsal hak sahipleri (ileride evlenme/çocuk) paylara katıldı, tazminat almadı (4. HD: genç desteklerde azalan pay).")
     else:
         notes.append("Genç/bekar desteklerde 4. HD ana-baba payının yıllara göre azalmasını arar: varsayımsal eş/çocuk (varsayimsal=true, baslangic_tarihi) ekleyin.")
-    return {"yontem": "Yargıtay uygulaması: TRH 2010 + progresif rant + pay sistemi (bilirkişi raporu yerine geçmez)",
+    life_method = "elle verilen bakiye ömür" if life_source == "girdi" else life_source
+    return {"yontem": f"Yargıtay uygulaması: {life_method} + progresif rant + pay sistemi (bilirkişi raporu yerine geçmez)",
             "olum_tarihindeki_yas": str(_age(birth, olum).quantize(CENT)), "bakiye_omur_yil": str(omur.quantize(CENT)),
+            "bakiye_omur_kaynagi": life_source,
             "omur_sonu": str(life_end), "aktif_donem_sonu": str(aktif_end), "hak_sahipleri": results,
             "toplam_tazminat": _money(grand), "varsayimlar": notes}
 
@@ -473,15 +545,18 @@ def _beneficiaries(items: Any, olum: date, life_end: date, yas_ref: date | None 
         labels.add(label)
         sex = _sex(it.get("cinsiyet"))
         birth = _date(it.get("dogum_tarihi"), "dogum_tarihi")
+        yuksek_ogrenim = _bool_arg(it, "yuksek_ogrenim", default=False)
+        hyp = _bool_arg(it, "varsayimsal", default=False)
         ref = _date(it["baslangic_tarihi"], "baslangic_tarihi") if it.get("baslangic_tarihi") else olum
         own_end = _plus_years(olum, bakiye_omur(max(_age(birth, olum), Decimal(0)), sex)) if birth < olum else _plus_years(ref, Decimal(80))
         if it["tip"] == "cocuk":
-            default = 25 if it.get("yuksek_ogrenim") else (18 if sex == "erkek" else 22)
-            limit = int(_d(it.get("destek_bitis_yasi", default), "destek_bitis_yasi", lo="0", hi="100"))
-            end = min(_birthday(birth, limit), life_end)
+            default = 25 if yuksek_ogrenim else (18 if sex == "erkek" else 22)
+            limit = int(_whole(it.get("destek_bitis_yasi", default), "destek_bitis_yasi", lo="0", hi="100"))
+            end = min(_checked_birthday(birth, limit), life_end)
         else:
             end = min(own_end, life_end)
-        hyp = it.get("varsayimsal") is True
+        if it.get("destek_bitis_yasi") is not None and it["tip"] != "cocuk":
+            _whole(it["destek_bitis_yasi"], "destek_bitis_yasi")
         if it.get("evlenme_ihtimali_orani") is not None or it["tip"] != "es" or hyp:
             evl = _d(it.get("evlenme_ihtimali_orani", 0), "evlenme_ihtimali_orani", lo="0", hi="1")
         else:

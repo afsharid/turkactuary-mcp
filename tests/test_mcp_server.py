@@ -12,6 +12,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from actuaryllm.storage import InputError  # noqa: E402
 
 
 def session(*messages, env_extra=None, delay=0.0):
@@ -46,8 +48,8 @@ class McpServerTest(unittest.TestCase):
         self.assertEqual(r[1]["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual(len(r), 6)  # bildirime cevap yok
         names = {t["name"] for t in r[2]["result"]["tools"]}
-        self.assertTrue({"mevzuat_ara", "belge_getir", "chain_ladder", "bornhuetter_ferguson", "poisson_glm"} <= names)
-        self.assertEqual(len(names), 19)
+        self.assertTrue({"mevzuat_ara", "belge_getir", "madde_getir", "chain_ladder", "bornhuetter_ferguson", "poisson_glm"} <= names)
+        self.assertEqual(len(names), 20)
         hits = json.loads(r[3]["result"]["content"][0]["text"])["parcalar"]
         self.assertEqual(len(hits), 3)
         self.assertTrue(all(h["id"] and h["excerpt"] for h in hits))
@@ -124,6 +126,19 @@ class FakeEmbeddings(BaseHTTPRequestHandler):
         self.wfile.write(payload)
 
 
+class FlakyEmbeddings(FakeEmbeddings):
+    """`server.failing` doğruysa HTTP 503 döner; değilse FakeEmbeddings gibi çalışır."""
+    failing = False
+
+    def do_POST(self):
+        self.server.requests += 1
+        if self.server.failing:
+            self.rfile.read(int(self.headers["Content-Length"]))  # drain
+            self.send_error(503)
+            return
+        super().do_POST()
+
+
 def poll_search(env_extra, done, timeout=60):
     """Sunucuyu başlatır, `done(sonuç)` doğru olana kadar her saniye arar (ısınma zamanlamasına bağımlı olmamak için)."""
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), **env_extra}
@@ -187,12 +202,69 @@ class McpV5Test(unittest.TestCase):
             self.assertEqual(out["profil"], "v2")
             self.assertIn("kullanılamıyor", out["v5_durumu"])
 
+    def test_ready_auto_retries_bm25_on_embedding_error(self):
+        # Hazır v5 vektörleriyle auto; embedding hatasında v2'ye düşer, sonra v5 geri döner.
+        from unittest.mock import patch
+        from actuaryllm_mcp.server import Server
+        server = ThreadingHTTPServer(("127.0.0.1", 0), FlakyEmbeddings)
+        server.failing = False
+        server.requests = 0
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with tempfile.TemporaryDirectory() as cache:
+                embed_url = f"http://127.0.0.1:{server.server_port}/v1"
+                env = {"ACTUARYLLM_CACHE": cache, "ACTUARYLLM_EMBED_URL": embed_url, "ACTUARYLLM_EMBED_MODEL": "fake-embed"}
+                with patch.dict(os.environ, {**env, "ACTUARYLLM_SEARCH": "v5"}, clear=False):
+                    explicit = Server(ROOT)
+                    explicit._warm()
+                    self.assertIsNotNone(explicit._store)
+                with patch.dict(os.environ, {**env, "ACTUARYLLM_SEARCH": "auto"}, clear=False):
+                    auto = Server(ROOT)
+                    auto._index = explicit.index  # korpusu yeniden yükleme
+                    auto._warm()
+                    self.assertIsNotNone(auto._store)
+                    args = {"sorgu": "zorunlu deprem sigortası", "adet": 3, "tarih": "2026-11-26"}
+                    # Her ikisi de hazır v5 ile çalışır.
+                    v5_out = auto.call("mevzuat_ara", args)
+                    self.assertEqual(v5_out["profil"], "v5")
+                    # Hizmeti boz; auto v2'ye düşer ve aynı BM25 sonucunu döner.
+                    server.failing = True
+                    server.requests = 0
+                    fail_out = auto.call("mevzuat_ara", args)
+                    self.assertEqual(fail_out["profil"], "v2")
+                    self.assertIn("embedding hatası", fail_out["v5_durumu"])
+                    self.assertIn("503", fail_out["v5_durumu"])
+                    self.assertGreater(server.requests, 0)  # failing 503 counted
+                    # Aynı sorgu ve tarihte doğrudan v2 ile karşılaştır.
+                with patch.dict(os.environ, {**env, "ACTUARYLLM_SEARCH": "v2"}, clear=False):
+                    v2_only = Server(ROOT)
+                    v2_only._index = explicit.index
+                    v2_out = v2_only.call("mevzuat_ara", args)
+                    self.assertEqual([h["id"] for h in fail_out["parcalar"]], [h["id"] for h in v2_out["parcalar"]])
+                # Açık v5 aynı hatada InputError verir (auto'ya düşmez).
+                with patch.dict(os.environ, {**env, "ACTUARYLLM_SEARCH": "v5"}, clear=False):
+                    with self.assertRaises(InputError):
+                        explicit.call("mevzuat_ara", args)
+                # Boş sorgu: sorgu hatası, uç nokta POST sayısı artmaz.
+                with patch.dict(os.environ, {**env, "ACTUARYLLM_SEARCH": "auto"}, clear=False):
+                    server.requests = 0
+                    with self.assertRaisesRegex(InputError, "Arama sorgusu"):
+                        auto.call("mevzuat_ara", {"sorgu": "  ", "adet": 3, "tarih": "2026-11-26"})
+                    self.assertEqual(server.requests, 0)
+                    # Hizmeti aç; auto tekrar v5 döner.
+                    server.failing = False
+                    ok_out = auto.call("mevzuat_ara", args)
+                    self.assertEqual(ok_out["profil"], "v5")
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 class SurfaceTest(unittest.TestCase):
     def test_all_tools_are_annotated_read_only(self):
         r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         tools = r[1]["result"]["tools"]
-        self.assertEqual(len(tools), 19)
+        self.assertEqual(len(tools), 20)
         for t in tools:
             self.assertEqual(t["annotations"], {"readOnlyHint": True, "destructiveHint": False,
                                                 "idempotentHint": True, "openWorldHint": False}, t["name"])
@@ -202,11 +274,39 @@ class SurfaceTest(unittest.TestCase):
         r = session(call(1, "asgari_ucret", {"baslangic": "2024-01-01", "bitis": "2026-01-01"}))
         out = json.loads(r[1]["result"]["content"][0]["text"])
         self.assertEqual([p["aylik_net"] for p in out["gelir_donemleri"]], ["17002.12", "22104.67"])
-        r = session(call(2, "is_goremezlik", dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
-                                                   hesap_tarihi="2026-01-01", surekli_maluliyet_orani="0.10", son_aylik_net="28075.50",
-                                                   gelir_donemleri=[{k: p[k] for k in ("baslangic", "bitis", "aylik_net")}
-                                                                    for p in out["gelir_donemleri"]])))
+        # Dönen liste aylik_brut içerir; ikinci hesapta aynı liste (mutasyonsuz) beslenir.
+        periods = out["gelir_donemleri"]
+        self.assertTrue(all("aylik_brut" in p for p in periods))
+        # Mevcut geçerli fixture'lardan hesap_tarihi ve gelir_donemleri beslenir; parasal yeniden hesap yok.
+        is_args = {**_support_fixture("is_goremezlik"), "hesap_tarihi": "2026-01-01", "gelir_donemleri": periods}
+        r = session(call(2, "is_goremezlik", is_args))
         self.assertFalse(r[2]["result"]["isError"], r[2]["result"]["content"][0]["text"][:300])
+        # Destek: aynı dönemler bilinen dönem aralığından alıntı.
+        sup_args = {**_support_fixture("destekten_yoksun_kalma"), "hesap_tarihi": "2026-01-01", "gelir_donemleri": periods}
+        r = session(call(3, "destekten_yoksun_kalma", sup_args))
+        self.assertFalse(r[3]["result"]["isError"], r[3]["result"]["content"][0]["text"][:300])
+
+    def test_compensation_overflow_is_tool_error(self):
+        # Bir gerçek Decimal taşma (son_aylik_net='1e50') ve bir tarih taşması; ardından ping (interleaved).
+        call = lambda i, name, args: {"jsonrpc": "2.0", "id": i, "method": "tools/call", "params": {"name": name, "arguments": args}}
+        overflow_args = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
+                             hesap_tarihi="2026-01-01", surekli_maluliyet_orani="0.10", son_aylik_net="1e50",
+                             pasif_aylik_net="1000",
+                             gelir_donemleri=[{"baslangic": "2024-01-01", "bitis": "2026-01-01", "aylik_net": "2000"}])
+        date_args = dict(cinsiyet="erkek", dogum_tarihi="9950-01-01", kaza_tarihi="9985-01-01",
+                        hesap_tarihi="9986-01-01", surekli_maluliyet_orani="0.10", son_aylik_net="2000",
+                        pasif_aylik_net="1000", aktif_donem_sonu_yasi=60, bakiye_omur_yil="2",
+                        gelir_donemleri=[{"baslangic": "9985-01-01", "bitis": "9986-01-01", "aylik_net": "2000"}])
+        r = session(call(1, "is_goremezlik", overflow_args),
+                    {"jsonrpc": "2.0", "id": 3, "method": "ping"},
+                    call(2, "is_goremezlik", date_args),
+                    {"jsonrpc": "2.0", "id": 4, "method": "ping"})
+        for i in (1, 2):
+            self.assertTrue(r[i]["result"]["isError"], f"id {i}: isError olmalı")
+            text = json.loads(r[i]["result"]["content"][0]["text"])["hata"]
+            self.assertIn("aralığının dışında", text, f"id {i}: taşma iletisi beklenen, var: {text}")
+        self.assertEqual(r[3], {"jsonrpc": "2.0", "id": 3, "result": {}})
+        self.assertEqual(r[4], {"jsonrpc": "2.0", "id": 4, "result": {}})
 
     def test_no_annotations_for_2024_11_05_clients(self):
         r = session({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
@@ -331,6 +431,674 @@ class PackagingTest(unittest.TestCase):
             for i in (2, 3, 4):
                 self.assertFalse(r[i]["result"].get("isError"), r[i]["result"]["content"][0]["text"][:300])
             self.assertEqual(len(json.loads(r[2]["result"]["content"][0]["text"])["parcalar"]), 2)
+
+
+def _raw_session(lines, *, env_extra=None, timeout=120):
+    """Ham bayt stdin ile tek bir sunucu süreci çalıştırır; stdout/stderr bayt döner.
+
+    `lines` öğeleri `bytes`, `str` ya da `dict` olabilir; dict'ler JSON olarak serileştirilir.
+    Her öğe satır başına yazılır (\\n eklenir).
+    """
+    env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "ACTUARYLLM_SEARCH": "v2", **(env_extra or {})}
+
+    def _to_bytes(l):
+        if isinstance(l, (bytes, bytearray)):
+            return l
+        if isinstance(l, dict):
+            return json.dumps(l, ensure_ascii=False).encode("utf-8")
+        return str(l).encode("utf-8")
+
+    payload = b"".join(_to_bytes(l) + b"\n" for l in lines)
+    out = subprocess.run([sys.executable, "-m", "actuaryllm_mcp"], input=payload,
+                         capture_output=True, env=env, cwd=ROOT, timeout=timeout)
+    return out.returncode, out.stdout, out.stderr
+
+
+def _ping(i):
+    return {"jsonrpc": "2.0", "id": i, "method": "ping"}
+
+
+class ProtocolBoundaryTest(unittest.TestCase):
+    """P0A: stdio sınırı — zarf, kimlik, yöntem, params ve arguments türleri; satır başına hata yalıtımı."""
+
+    def _two_replies(self, stdout):
+        lines = [l for l in stdout.splitlines() if l.strip()]
+        self.assertEqual(len(lines), 2, f"beklenen 2 yanıt satırı, var: {lines!r}")
+        return [json.loads(l) for l in lines]
+
+    def test_invalid_envelope_pairs(self):
+        """Her geçersiz zarf, ardından geçerli ping; doğru kod + ping yanıt + satır başına yalıtım."""
+        cases = [
+            ('{"jsonrpc": "2.0", "id": 1, "method":', -32700, None),  # bozuk JSON
+            ('{"jsonrpc": "2.0", "id": 1, "method": "ping", "id": 2}', -32700, None),  # yinelenen anahtar
+            (b'{"jsonrpc": "2.0", "id": 1, "method": "ping"}\xff\xfe', -32700, None),  # geçersiz UTF-8
+            ('[1, 2, 3]', -32600, None),  # nesne değil
+            ('{"jsonrpc": "1.0", "id": 1, "method": "ping"}', -32600, 1),  # yanlış sürüm
+            ('{"jsonrpc": "2.0", "id": 1}', -32600, 1),  # yöntem yok
+            ('{"jsonrpc": "2.0", "id": 1, "method": 5}', -32600, 1),  # sayısal yöntem
+            ('{"jsonrpc": "2.0", "id": 1, "method": ""}', -32600, 1),  # boş yöntem
+            ('{"jsonrpc": "2.0", "id": null, "method": "ping"}', -32600, None),  # null id
+            ('{"jsonrpc": "2.0", "id": true, "method": "ping"}', -32600, None),  # bool id
+            ('{"jsonrpc": "2.0", "id": 1.5, "method": "ping"}', -32600, None),  # ondalık id
+            ('{"jsonrpc": "2.0", "id": 1, "method": "ping", "params": "oops"}', -32602, 1),  # params dizgi
+            ('{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "ping", "arguments": []}}', -32602, 1),
+            ('{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "mevzuat_ara", "arguments": null}}',
+             -32602, 1),  # null arguments
+            ('{"jsonrpc": "2.0", "id": 1, "method": "bilinmeyen"}', -32601, 1),  # bilinmeyen yöntem
+        ]
+        for idx, (bad, code, mid) in enumerate(cases):
+            with self.subTest(case=idx):
+                rc, out, err = _raw_session([bad, _ping(100 + idx)])
+                self.assertEqual(rc, 0, err)
+                a, b = self._two_replies(out)
+                self.assertEqual(a["error"]["code"], code, f"case {idx}: {a}")
+                self.assertEqual(a["id"], mid, f"case {idx}: id beklenen {mid}, var {a['id']}")
+                self.assertEqual(b, {"jsonrpc": "2.0", "id": 100 + idx, "result": {}})
+
+    def test_params_string_notification_silent(self):
+        rc, out, err = _raw_session(['{"jsonrpc": "2.0", "method": "ping", "params": "oops"}', _ping(1)])
+        self.assertEqual(rc, 0, err)
+        lines = [l for l in out.splitlines() if l.strip()]
+        self.assertEqual(len(lines), 1, f"bildirim sessiz kalmalı; var: {lines!r}")
+        self.assertEqual(json.loads(lines[0]), {"jsonrpc": "2.0", "id": 1, "result": {}})
+
+    def test_initialize_all_three_protocol_versions(self):
+        rc, out, err = _raw_session([
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+            {"jsonrpc": "2.0", "id": 2, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
+            {"jsonrpc": "2.0", "id": 3, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+        ])
+        self.assertEqual(rc, 0, err)
+        r = {json.loads(l)["id"]: json.loads(l) for l in out.splitlines() if l.strip()}
+        self.assertEqual(r[1]["result"]["protocolVersion"], "2025-06-18")
+        self.assertEqual(r[2]["result"]["protocolVersion"], "2025-03-26")
+        self.assertEqual(r[3]["result"]["protocolVersion"], "2024-11-05")
+
+    def test_initialize_fallback_for_unknown_protocol_version(self):
+        rc, out, err = _raw_session([
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2030-01-01"}}])
+        self.assertEqual(rc, 0, err)
+        r = json.loads(out.splitlines()[0])
+        self.assertEqual(r["result"]["protocolVersion"], "2025-06-18")  # ilk (en yeni) sürüme düşer
+
+    def test_initialize_protocol_version_must_be_string(self):
+        rc, out, err = _raw_session([
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": 20250618}},
+            _ping(2)])
+        self.assertEqual(rc, 0, err)
+        a, b = self._two_replies(out)
+        self.assertEqual(a["error"]["code"], -32602)
+        self.assertEqual(a["id"], 1)
+        self.assertEqual(b, {"jsonrpc": "2.0", "id": 2, "result": {}})
+
+    def test_initialize_protocol_version_null_rejected(self):
+        # protocolVersion: null present -> null str değil -> -32602 (plan: "in params and not isinstance str").
+        rc, out, err = _raw_session([
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": None}},
+            _ping(2)])
+        self.assertEqual(rc, 0, err)
+        a, b = self._two_replies(out)
+        self.assertEqual(a["error"]["code"], -32602)
+        self.assertEqual(a["id"], 1)
+        self.assertEqual(b, {"jsonrpc": "2.0", "id": 2, "result": {}})
+
+    def test_notification_silence(self):
+        rc, out, err = _raw_session([
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "method": "ping"},  # id yok -> bildirim
+        ])
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(out.strip(), b"", f"bildirimlere yanıt olmamalı; var: {out!r}")
+
+    def test_query_over_max_returns_tool_error_then_ping_ok(self):
+        from actuaryllm.retrieval import MAX_QUESTION_CHARS
+        long_query = "x" * (MAX_QUESTION_CHARS + 1)
+        rc, out, err = _raw_session([
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+             "params": {"name": "mevzuat_ara", "arguments": {"sorgu": long_query}}},
+            _ping(2)])
+        self.assertEqual(rc, 0, err)
+        a, b = self._two_replies(out)
+        self.assertTrue(a["result"]["isError"], a)
+        self.assertEqual(b, {"jsonrpc": "2.0", "id": 2, "result": {}})
+
+    def test_utf8_turkish_query_round_trips(self):
+        rc, out, err = _raw_session([
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+             "params": {"name": "mevzuat_ara", "arguments": {"sorgu": "zorunlu deprem sigortası İĞİŞÇ", "adet": 2}}},
+        ])
+        self.assertEqual(rc, 0, err)
+        # stdout geçerli UTF-8 olarak çözümlenebilmeli.
+        text = out.decode("utf-8")
+        r = json.loads(text.splitlines()[0])
+        self.assertFalse(r["result"].get("isError"), r)
+        # Türkçe karakterler kaynak metinde korunmalı (ör. "Zorunlu Deprem Sigortası").
+        self.assertIn("Zorunlu Deprem Sigortası", text)
+
+    def test_closed_stdout_valid_and_malformed_request_exit_cleanly(self):
+        # stdout okuma ucu kapatılır; hem geçerli hem bozuk istek BrokenPipe'ı temiz ele almalı.
+        env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "ACTUARYLLM_SEARCH": "v2"}
+        for label, line in [("valid", json.dumps(_ping(1)).encode("utf-8") + b"\n"),
+                           ("malformed", b'{"jsonrpc": "2.0", "id": 1, "method":')]:
+            with self.subTest(case=label):
+                read_fd, write_fd = os.pipe()
+                os.close(read_fd)
+                try:
+                    result = subprocess.run([sys.executable, "-m", "actuaryllm_mcp"], input=line,
+                                            stdout=write_fd, stderr=subprocess.PIPE, env=env, cwd=ROOT, timeout=30)
+                finally:
+                    os.close(write_fd)
+                err = result.stderr
+                self.assertEqual(result.returncode, 0, err.decode("utf-8", "replace"))
+                self.assertNotIn(b"Traceback", err)
+                self.assertNotIn(b"SIGPIPE", err)
+                self.assertNotIn(b"BrokenPipe", err)
+
+    def test_unexpected_exception_keeps_stdio_alive(self):
+        # Sunucu.call RuntimeError fırlatsın; ilk araç çağrısı -32603 döner, aynı süreçte ping yanıt alır.
+        script = (
+            "import sys\n"
+            "sys.path.insert(0, " + repr(str(ROOT / "src")) + ")\n"
+            "import os; os.environ['ACTUARYLLM_SEARCH'] = 'v2'\n"
+            "from unittest.mock import patch\n"
+            "from actuaryllm_mcp.server import Server, main\n"
+            "with patch.object(Server, 'call', side_effect=RuntimeError('private diagnostic')):\n"
+            "    sys.exit(main())\n"
+        )
+        env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "ACTUARYLLM_SEARCH": "v2"}
+        proc = subprocess.Popen([sys.executable, "-c", script], stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=ROOT)
+        tool_call = {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                     "params": {"name": "mevzuat_ara", "arguments": {"sorgu": "deprem"}}}
+        out, err = proc.communicate(
+            input=(json.dumps(tool_call) + "\n" + json.dumps(_ping(2)) + "\n").encode("utf-8"), timeout=120)
+        self.assertEqual(proc.returncode, 0, err)
+        lines = [l for l in out.splitlines() if l.strip()]
+        self.assertEqual(len(lines), 2, f"beklenen 2 yanıt; var: {lines!r}")
+        a, b = json.loads(lines[0]), json.loads(lines[1])
+        self.assertEqual(a, {"jsonrpc": "2.0", "id": 1, "error": {"code": -32603, "message": "İç hata."}})
+        self.assertEqual(b, {"jsonrpc": "2.0", "id": 2, "result": {}})
+        self.assertNotIn(b"private diagnostic", out)
+        self.assertNotIn(b"private diagnostic", err)
+        self.assertNotIn(b"Traceback", err)
+
+    def test_no_request_body_in_parse_error_diagnostics(self):
+        # Bozuk JSON satırı yanıtta kendini tekrar etmemeli.
+        bad = b'{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "exec", "arguments": {"code": "secret"}}'
+        rc, out, err = _raw_session([bad, _ping(2)])
+        self.assertEqual(rc, 0, err)
+        a, b = self._two_replies(out)
+        self.assertEqual(a["error"]["code"], -32700)
+        self.assertNotIn(b"secret", out)
+        self.assertNotIn(b"secret", err)
+        self.assertEqual(b, {"jsonrpc": "2.0", "id": 2, "result": {}})
+
+
+class ToolSchemaContractTest(unittest.TestCase):
+    """P0A: araç şema sözleşmesi — tools/list üzerinden keşif; zorunlu, bilinmeyen, enum."""
+
+    @classmethod
+    def setUpClass(cls):
+        r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
+        cls.tools = {t["name"]: t for t in r[1]["result"]["tools"]}
+
+    def _call(self, i, name, args):
+        return {"jsonrpc": "2.0", "id": i, "method": "tools/call",
+                "params": {"name": name, "arguments": args}}
+
+    def test_every_tool_has_nonempty_name_and_schema(self):
+        for name, t in self.tools.items():
+            self.assertIsInstance(name, str)
+            self.assertTrue(name, t)
+            sch = t["inputSchema"]
+            self.assertEqual(sch["type"], "object")
+            self.assertIn("properties", sch)
+            self.assertIs(sch["additionalProperties"], False, f"{name}: P0A sözleşmesi additionalProperties=False")
+
+    def test_missing_required_field_rejected_for_each_tool(self):
+        # Her araç için zorunlu alanlardan ilkini tamamen çıkar; hata iletisi prefix'i kontrol et.
+        calls = []
+        expected = []
+        for i, (name, t) in enumerate(self.tools.items(), start=1):
+            sch = t["inputSchema"]
+            required = sch.get("required", [])
+            if not required:
+                continue
+            field = required[0]
+            # Zorunlu enum alanları için geçerli ilk değer; diğerleri None.
+            base = {}
+            for f in required:
+                if f == field:
+                    continue  # bu alan eksik
+                allowed = sch["properties"][f].get("enum")
+                base[f] = allowed[0] if allowed is not None else None
+            calls.append(self._call(i, name, base))
+            expected.append((name, field))
+        r = session(*calls)
+        for i, (name, field) in enumerate(expected, start=1):
+            self.assertTrue(r[i]["result"]["isError"], f"{name}: {r[i]}")
+            text = json.loads(r[i]["result"]["content"][0]["text"])["hata"]
+            self.assertTrue(text.startswith(f"Eksik parametre: {field} "),
+                            f"{name}: hata '{text}' '{field}' ile başlamalı")
+
+    def test_unknown_field_rejected_for_each_tool(self):
+        calls = []
+        expected = []
+        for i, (name, t) in enumerate(self.tools.items(), start=1):
+            sch = t["inputSchema"]
+            required = sch.get("required", [])
+            base = {}
+            for f in required:
+                allowed = sch["properties"][f].get("enum")
+                base[f] = allowed[0] if allowed is not None else None
+            calls.append(self._call(i, name, {**base, "adeet": 1}))
+            expected.append(name)
+        r = session(*calls)
+        for i, name in enumerate(expected, start=1):
+            self.assertTrue(r[i]["result"]["isError"], f"{name}: {r[i]}")
+            text = json.loads(r[i]["result"]["content"][0]["text"])["hata"]
+            self.assertTrue(text.startswith("Bilinmeyen parametre: adeet "),
+                            f"{name}: hata '{text}' 'Bilinmeyen parametre: adeet' ile başlamalı")
+
+    def test_invalid_enum_top_level_rejected(self):
+        # Her üst düzey enum hedefi dinamik olarak keşfedilir; 'not-a-member' ile hata prefix'i kontrol et.
+        calls = []
+        expected = []
+        for i, (name, t) in enumerate(self.tools.items(), start=1):
+            sch = t["inputSchema"]
+            required = sch.get("required", [])
+            for key, prop in sch["properties"].items():
+                allowed = prop.get("enum")
+                if allowed is None:
+                    continue
+                # Zorunlu alanlar için geçerli değer; hedef enum 'not-a-member'.
+                base = {}
+                for f in required:
+                    if f == key:
+                        continue
+                    f_allowed = sch["properties"][f].get("enum")
+                    base[f] = f_allowed[0] if f_allowed is not None else None
+                base[key] = "not-a-member"
+                calls.append(self._call(len(calls) + 1, name, base))
+                expected.append((name, key))
+        r = session(*calls)
+        for i, (name, key) in enumerate(expected, start=1):
+            self.assertTrue(r[i]["result"]["isError"], f"{name}.{key}: {r[i]}")
+            text = json.loads(r[i]["result"]["content"][0]["text"])["hata"]
+            self.assertTrue(text.startswith(f"{key}: izinli değerlerden biri gerekli."),
+                            f"{name}.{key}: hata '{text}' '{key}: izinli değerlerden biri gerekli.' ile başlamalı")
+
+    def test_invalid_nested_beneficiary_tip_rejected(self):
+        fixture = _support_fixture("destekten_yoksun_kalma")
+        # Önce fixture geçerli olduğunu kanıtla.
+        r = session(self._call(1, "destekten_yoksun_kalma", dict(fixture)))
+        self.assertFalse(r[1]["result"].get("isError"), f"fixture geçerli olmalı: {r[1]}")
+        fixture["hak_sahipleri"][0]["tip"] = "arkadas"
+        r = session(self._call(2, "destekten_yoksun_kalma", fixture))
+        # İç içe enum tazminat tarafından doğrulanır; araç hatası (isError) beklenir.
+        self.assertTrue(r[2]["result"]["isError"], r[2])
+
+    def test_invalid_nested_beneficiary_sex_rejected(self):
+        fixture = _support_fixture("destekten_yoksun_kalma")
+        fixture["hak_sahipleri"][0]["cinsiyet"] = "belirsiz"
+        r = session(self._call(1, "destekten_yoksun_kalma", fixture))
+        self.assertTrue(r[1]["result"]["isError"], r[1])
+
+    def test_valid_null_search_tarih_accepted(self):
+        # mevzuat_ara.tarih null olabilir (varsayılan); geçerli sorgu başarılı olmalı.
+        r = session(self._call(1, "mevzuat_ara", {"sorgu": "deprem sigortası", "tarih": None, "adet": 2}))
+        self.assertFalse(r[1]["result"].get("isError"), r[1])
+
+    def test_valid_compensation_defaults_accepted(self):
+        # is_goremezlik: pasif_aylik_net null (varsayılan) ve artis_orani/iskonto_orani verilmemiş.
+        fixture = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
+                       hesap_tarihi="2026-01-01", surekli_maluliyet_orani="0.10",
+                       son_aylik_net="28075.50", pasif_aylik_net=None,
+                       gelir_donemleri=[{"baslangic": "2024-01-01", "bitis": "2026-01-01", "aylik_net": "20000"}])
+        r = session(self._call(1, "is_goremezlik", fixture))
+        self.assertFalse(r[1]["result"].get("isError"), r[1]["result"]["content"][0]["text"][:300])
+
+    def test_optional_boolean_null_defaults(self):
+        disability = _support_fixture("is_goremezlik")
+        support = _support_fixture("destekten_yoksun_kalma")
+        spouse, = support["hak_sahipleri"]
+        child = {"etiket": "cocuk", "tip": "cocuk", "cinsiyet": "erkek", "dogum_tarihi": "2020-01-01"}
+        support["hak_sahipleri"] = [spouse, child]
+        replies = session(
+            self._call(1, "is_goremezlik", disability),
+            self._call(2, "is_goremezlik", {**disability, "kaza_tarihinde_calisiyor": None}),
+            self._call(3, "destekten_yoksun_kalma", support),
+            self._call(4, "destekten_yoksun_kalma", {
+                **support, "hak_sahipleri": [spouse, {**child, "varsayimsal": None, "yuksek_ogrenim": None}],
+            }),
+            self._call(5, "destekten_yoksun_kalma", {**support, "pasif_donem_destegi": None}),
+        )
+        for omitted_id, null_id in ((1, 2), (3, 4)):
+            with self.subTest(request_id=null_id):
+                omitted, explicit_null = (replies[i]["result"] for i in (omitted_id, null_id))
+                self.assertFalse(omitted["isError"], omitted["content"][0]["text"])
+                self.assertFalse(explicit_null["isError"], explicit_null["content"][0]["text"])
+                self.assertEqual(omitted, explicit_null)
+        required_null = replies[5]["result"]
+        self.assertTrue(required_null["isError"])
+        self.assertIn("pasif_donem_destegi zorunlu", required_null["content"][0]["text"])
+
+    def test_belge_getir_rejects_nonempty_kimlik_without_echoing_bad_value(self):
+        # Boş kimlik -> araç hatası; hata iletisi kötü değeri yankılamamalı.
+        r = session(self._call(1, "belge_getir", {"kimlik": ""}))
+        self.assertTrue(r[1]["result"]["isError"], r[1])
+        text = r[1]["result"]["content"][0]["text"]
+        self.assertNotIn('""', text)
+
+    def test_tool_envelope_nonstring_name_is_invalid_params(self):
+        # tools/call params.name sayısal -> zarf doğrulaması; -32602 beklenir.
+        r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                     "params": {"name": 5, "arguments": {}}})
+        self.assertEqual(r[1]["error"]["code"], -32602, r[1])
+
+    def test_tool_envelope_empty_name_is_invalid(self):
+        r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                     "params": {"name": "", "arguments": {}}})
+        self.assertEqual(r[1]["error"]["code"], -32602, r[1])
+
+    def test_unknown_tool_name_retains_iserror_envelope(self):
+        # Bilinmeyen araç adı (geçerli string) -> isError: true (mevcut davranış korunur).
+        r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                     "params": {"name": "yok_olan_arac", "arguments": {}}})
+        self.assertTrue(r[1]["result"]["isError"], r[1])
+
+
+def _support_fixture(name):
+    """Yalnız iç içe hata ve başarı testleri için destek fixture'ı (tazminat araçları)."""
+    if name == "destekten_yoksun_kalma":
+        return dict(
+            destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01", olum_tarihi="2024-01-01",
+            hesap_tarihi="2025-01-01",
+            gelir_donemleri=[{"baslangic": "2024-01-01", "bitis": "2025-01-01", "aylik_net": "20000"}],
+            son_aylik_net="20000", pasif_donem_destegi=False,
+            hak_sahipleri=[{"etiket": "es", "tip": "es", "cinsiyet": "kadin", "dogum_tarihi": "1992-01-01"}])
+    if name == "is_goremezlik":
+        return dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",
+                    hesap_tarihi="2026-01-01", surekli_maluliyet_orani="0.10",
+                    son_aylik_net="28075.50", pasif_aylik_net=None,
+                    gelir_donemleri=[{"baslangic": "2024-01-01", "bitis": "2026-01-01", "aylik_net": "20000"}])
+    raise KeyError(f"destek fixture eksik: {name}")
+
+
+class DateProvenanceTest(unittest.TestCase):
+    """P0C: tarih kapsamı, kaynak türü ve karar/erişim tarihi ayrımı; Document.evidence MCP anahtarı kazanmaz."""
+
+    def test_fixed_date_queries_scope_counts_and_warnings(self):
+        # Tek stdio oturumunda üç sabit tarih sorgusu; 0/338/608 sayıları, tarih listesi, yururluk_dogrulandi.
+        calls = []
+        for i, d in enumerate(["2025-12-31", "2026-10-18", "2026-10-23"], start=1):
+            calls.append({"jsonrpc": "2.0", "id": i, "method": "tools/call",
+                          "params": {"name": "mevzuat_ara",
+                                     "arguments": {"sorgu": "zorunlu deprem sigortası", "adet": 2, "tarih": d}}})
+        r = session(*calls)
+        expected_counts = {1: 0, 2: 338, 3: 608}
+        for i, count in expected_counts.items():
+            scope = r[i]["result"]["content"][0]["text"]
+            obj = json.loads(scope)
+            self.assertIn("tarih_kapsami", obj, f"id {i}: tarih_kapsami yok")
+            tk = obj["tarih_kapsami"]
+            self.assertEqual(tk["mevzuat_uygun_parca_sayisi"], count,
+                             f"id {i}: beklenen {count}, var {tk['mevzuat_uygun_parca_sayisi']}")
+            self.assertEqual(tk["mevzuat_toplam_parca_sayisi"], 608, f"id {i}: toplam 608 olmalı")
+            self.assertFalse(tk["yururluk_dogrulandi"], f"id {i}: yururluk_dogrulandi False olmalı")
+            self.assertEqual(tk["mevzuat_kopya_tarihleri"], ["2026-10-18", "2026-10-23"],
+                             f"id {i}: kopya tarihleri yanlış: {tk['mevzuat_kopya_tarihleri']}")
+            self.assertEqual(tk["istenen_tarih"], ["2025-12-31", "2026-10-18", "2026-10-23"][i - 1])
+            note = obj["not"]
+            if count == 0:
+                self.assertIn("Bu tarih kesiminde mevzuat kopyası yok.", note, f"id {i}: sıfır uyarısı yok")
+            else:
+                self.assertNotIn("Bu tarih kesiminde mevzuat kopyası yok.", note, f"id {i}: sıfır olmamalı")
+
+    def test_null_tarih_still_works(self):
+        # tarih: null -> bugüne göre; hata değil, tarih_kapsami var.
+        r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                     "params": {"name": "mevzuat_ara", "arguments": {"sorgu": "deprem", "adet": 2, "tarih": None}}})
+        obj = json.loads(r[1]["result"]["content"][0]["text"])
+        self.assertFalse(r[1]["result"].get("isError"), r[1])
+        self.assertIn("tarih_kapsami", obj)
+        self.assertIsNone(obj["tarih_kapsami"]["istenen_tarih"])
+
+    def test_belge_getir_yargitay_date_strings_and_source_type(self):
+        # belge_getir Yargıtay kararı: aynı kimlik, boş olmayan metin, karar_tarihi ve erisim_tarihi.
+        r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                     "params": {"name": "belge_getir", "arguments": {"kimlik": "yargitay-1229028600:0"}}})
+        self.assertFalse(r[1]["result"].get("isError"), r[1])
+        obj = json.loads(r[1]["result"]["content"][0]["text"])
+        self.assertEqual(obj["id"], "yargitay-1229028600:0")
+        self.assertTrue(obj.get("text") or obj.get("excerpt"), "metin boş olmamalı")
+        self.assertEqual(obj["source_type"], "official_court_decisions")
+        self.assertIn("karar_tarihi", obj)
+        self.assertIn("erisim_tarihi", obj)
+        # karar_tarihi hüküm tarihi (2026-05-18); erisim_tarihi kopya erişim tarihi (2026-11-18).
+        self.assertEqual(obj["karar_tarihi"], "2026-05-18")
+        self.assertEqual(obj["erisim_tarihi"], "2026-11-18")
+
+    def test_court_search_decision_docket_no_erisim_aliasing(self):
+        # Yargıtay karar sorgusu: karar künyesi döner, erisim_tarihi karar_tarihi'ne eşitlenmez.
+        r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                     "params": {"name": "mevzuat_ara",
+                                "arguments": {"sorgu": "iş göremezlik pasif dönem TRH 2010", "adet": 5}}})
+        obj = json.loads(r[1]["result"]["content"][0]["text"])
+        self.assertFalse(r[1]["result"].get("isError"), r[1])
+        court_hits = [h for h in obj["parcalar"] if h.get("source_type") == "official_court_decisions"]
+        self.assertTrue(court_hits, "en az bir Yargıtay parçası dönmeli")
+        h = court_hits[0]
+        self.assertIn("karar_tarihi", h)
+        self.assertIn("erisim_tarihi", h)
+        # Aynı karar 2026-05-18 hüküm, 2026-11-18 erişim; erisim_tarihi karar_tarihi'ne eşit olmamalı.
+        self.assertNotEqual(h["erisim_tarihi"], h["karar_tarihi"],
+                            f"erisim_tarihi karar_tarihi'ne eşitlenmemeli: {h}")
+
+    def test_document_evidence_does_not_gain_mcp_keys(self):
+        # Document.evidence() generic; source_type ve karar_tarihi anahtarları içermez.
+        sys.path.insert(0, str(ROOT / "src"))
+        from actuaryllm.retrieval import Document
+        from datetime import date
+        d = Document(id="x", title="t", text="txt", source_id="s", domain="non_life", kind="official",
+                      effective_from=date(2026, 5, 18), effective_until=None, url="https://x",
+                      cite="x:0", source_type="official_court_decisions", accessed_at="2026-11-18T11:28:27Z")
+        ev = d.evidence(1.0, "query")
+        self.assertNotIn("source_type", ev)
+        self.assertNotIn("karar_tarihi", ev)
+        self.assertEqual(ev["erisim_tarihi"], "2026-05-18")  # generic evidence effective_from kullanır
+
+
+class ExactArticleTest(unittest.TestCase):
+    def test_madde_getir_numeric_alias_and_source_id(self):
+        # Tek stdio oturumu: numeric alias, source_id/label, unknown, belge_getir refs.
+        raw = (ROOT / "data/official/mevzuat/mevzuat_5684_consolidated.txt").read_text(encoding="utf-8")
+        start = raw.index("MADDE 23 –")
+        end = raw.index("MADDE 24 –", start)
+        expected_metin = raw[start:end].strip()
+        expected_refs = [f"mevzuat-5684_consolidated:{i}" for i in range(24, 28)]
+        r = session(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "madde_getir", "arguments": {"kaynak": "5684", "madde": 23}}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "madde_getir", "arguments": {"kaynak": "mevzuat_5684_consolidated", "madde": "Madde 23"}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "madde_getir", "arguments": {"kaynak": "5684", "madde": 9999}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "madde_getir", "arguments": {"kaynak": "bilinmeyen", "madde": 23}}},
+            {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "belge_getir", "arguments": {"kimlik": "mevzuat-5684_consolidated:24"}}},
+            {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "belge_getir", "arguments": {"kimlik": "mevzuat-5684_consolidated:25"}}},
+            {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "belge_getir", "arguments": {"kimlik": "mevzuat-5684_consolidated:26"}}},
+            {"jsonrpc": "2.0", "id": 9, "method": "tools/call", "params": {"name": "belge_getir", "arguments": {"kimlik": "mevzuat-5684_consolidated:27"}}},
+        )
+        o2 = json.loads(r[2]["result"]["content"][0]["text"])
+        o3 = json.loads(r[3]["result"]["content"][0]["text"])
+        self.assertEqual(o2["metin"], expected_metin)
+        self.assertEqual(o2["atiflar"], expected_refs)
+        self.assertEqual(o3, o2)
+        self.assertTrue(r[4]["result"]["isError"])
+        self.assertTrue(r[5]["result"]["isError"])
+        for i in (6, 7, 8, 9):
+            doc = json.loads(r[i]["result"]["content"][0]["text"])
+            self.assertTrue(doc["id"])
+            self.assertTrue(doc["excerpt"])
+
+    def test_madde_getir_missing_tail_chunk_fails(self):
+        from dataclasses import replace
+        from actuaryllm_mcp.server import Server, _exact_article
+        s = Server(ROOT)
+        docs = s.index.corpus.documents
+        legs = [d for d in docs if d.source_id == "mevzuat_5684_consolidated"]
+        legs.sort(key=lambda d: int(d.cite_id.rpartition(":")[2]))
+        short = [replace(legs[0], chunk_count=2)]
+        with self.assertRaisesRegex(InputError, "onaylı parçaları eksik"):
+            _exact_article(short, "5684", 23)
+
+
+class StructuredOutputTest(unittest.TestCase):
+    def _validate(self, schema, value):
+        t = schema["type"]
+        if t == "object":
+            self.assertIsInstance(value, dict)
+            for k in schema.get("required", []):
+                self.assertIn(k, value)
+            for k in value:
+                self.assertIn(k, schema["properties"])
+            for k, sub in schema["properties"].items():
+                if k in value:
+                    self._validate(sub, value[k])
+        elif t == "array":
+            self.assertIsInstance(value, list)
+            for item in value:
+                self._validate(schema["items"], item)
+        elif t == "string":
+            self.assertIsInstance(value, str)
+        elif t == ["string", "null"]:
+            self.assertTrue(value is None or isinstance(value, str))
+        elif t == "integer":
+            self.assertTrue(type(value) is int)
+        elif t == "boolean":
+            self.assertTrue(type(value) is bool)
+        elif t == "number":
+            self.assertTrue(type(value) in (int, float))
+        elif t == ["integer", "string"]:
+            self.assertTrue(isinstance(value, (int, str)) and not isinstance(value, bool))
+        elif t == ["number", "string"]:
+            self.assertTrue(isinstance(value, (int, float, str)) and not isinstance(value, bool))
+        else:
+            self.fail(f"unknown schema kind: {t!r}")
+
+    def test_structured_content_latest_only(self):
+        # Latest protocol: 3 tools advertise outputSchema; structuredContent on success.
+        r = session(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "mevzuat_ara", "arguments": {"sorgu": "zorunlu deprem sigortası", "adet": 3, "tarih": "2026-11-26"}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "belge_getir", "arguments": {"kimlik": "yargitay-1229028600:0"}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "asgari_ucret", "arguments": {"baslangic": "2025-12-01", "bitis": "2026-02-01"}}},
+            {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "asgari_ucret", "arguments": {"baslangic": "2020-01-01", "bitis": "2020-06-01"}}},  # bad: 2022 öncesi, agi_dahil yok
+        )
+        tools = r[2]["result"]["tools"]
+        schemas = {t["name"]: t["outputSchema"] for t in tools if "outputSchema" in t}
+        self.assertEqual(set(schemas), {"mevzuat_ara", "belge_getir", "asgari_ucret"})
+        for i, name in ((3, "mevzuat_ara"), (4, "belge_getir"), (5, "asgari_ucret")):
+            sc = r[i]["result"]["structuredContent"]
+            self.assertEqual(sc, json.loads(r[i]["result"]["content"][0]["text"]))
+            self._validate(schemas[name], sc)
+        # asgari_ucret: kaynaklar exactly two, clipped intervals, not attached to income rows.
+        sc5 = r[5]["result"]["structuredContent"]
+        self.assertEqual(len(sc5["kaynaklar"]), 2)
+        self.assertEqual(sc5["kaynaklar"][0]["baslangic"], "2025-12-01")
+        self.assertEqual(sc5["kaynaklar"][0]["bitis"], "2026-01-01")
+        self.assertEqual(sc5["kaynaklar"][1]["baslangic"], "2026-01-01")
+        self.assertEqual(sc5["kaynaklar"][1]["bitis"], "2026-02-01")
+        # URL'ler tablo satır kaynaklarıyla birebir.
+        table = json.loads((ROOT / "data/tables/asgari_ucret.json").read_text(encoding="utf-8"))
+        url_2025 = next(row["kaynak_url"] for row in table["rows"] if row["baslangic"] == "2025-01-01")
+        url_2026 = next(row["kaynak_url"] for row in table["rows"] if row["baslangic"] == "2026-01-01")
+        self.assertEqual(sc5["kaynaklar"][0]["url"], url_2025)
+        self.assertEqual(sc5["kaynaklar"][1]["url"], url_2026)
+        for row in sc5["gelir_donemleri"]:
+            self.assertNotIn("url", row)
+        # bad wage: error, no structuredContent.
+        self.assertTrue(r[6]["result"]["isError"])
+        self.assertNotIn("structuredContent", r[6]["result"])
+
+    def test_structured_content_absent_in_older_protocols(self):
+        for proto in ("2025-03-26", "2024-11-05"):
+            with self.subTest(proto=proto):
+                r = session(
+                    {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": proto, "capabilities": {}}},
+                    {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                    {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+                    {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "mevzuat_ara", "arguments": {"sorgu": "zorunlu deprem sigortası", "adet": 3}}},
+                )
+                tools = r[2]["result"]["tools"]
+                if proto == "2025-03-26":
+                    self.assertTrue(all("annotations" in t for t in tools))
+                self.assertFalse(any("outputSchema" in t for t in tools))
+                self.assertNotIn("structuredContent", r[3]["result"])
+                self.assertTrue(json.loads(r[3]["result"]["content"][0]["text"])["parcalar"])
+
+
+@unittest.skipUnless(os.environ.get('ACTUARYLLM_TEST_PACKAGE') == '1', 'installed artifacts are opt-in')
+class InstalledArtifactTest(unittest.TestCase):
+    def test_installed_artifacts_outside_checkout(self):
+        artifacts = Path(os.environ.get('ACTUARYLLM_PACKAGE_DIR', ROOT / 'dist')).resolve()
+        wheel = sorted(artifacts.glob('*.whl'))
+        sdist = sorted(artifacts.glob('*.tar.gz'))
+        self.assertEqual(len(wheel), 1)
+        if os.environ.get('ACTUARYLLM_PACKAGE_REQUIRE_SDIST') == '1':
+            self.assertEqual(len(sdist), 1)
+        self.assertLessEqual(len(sdist), 1)
+        is_args = _support_fixture('is_goremezlik')
+        sup_args = _support_fixture('destekten_yoksun_kalma')
+        messages = [
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "mevzuat_ara", "arguments": {"sorgu": "zorunlu deprem sigortası", "tarih": "2026-11-26", "adet": 2}}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "is_goremezlik", "arguments": is_args}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "belge_getir", "arguments": {"kimlik": "mevzuat-5684_consolidated:25"}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "destekten_yoksun_kalma", "arguments": sup_args}},
+        ]
+        stdin = "\n".join(json.dumps(m) for m in messages) + "\n"
+        for artifact in wheel + sdist:
+            with self.subTest(artifact=artifact.name), tempfile.TemporaryDirectory() as tmp:
+                clean = Path(tmp)
+                venv = clean / 'venv'
+                env = {k: v for k, v in os.environ.items() if k not in ('ACTUARYLLM_ROOT', 'PYTHONPATH', 'PYTHONHOME')}
+                env.update(ACTUARYLLM_SEARCH='v2', ACTUARYLLM_CACHE=str(clean / 'cache'))
+
+                def run(args, *, stdin=None):
+                    result = subprocess.run(args, input=stdin, capture_output=True, encoding='utf-8',
+                                            env=env, cwd=clean, timeout=180)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    return result.stdout
+
+                run([sys.executable, '-m', 'venv', str(venv)])
+                python = venv / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+                entry = venv / ('Scripts/turkactuary-mcp.exe' if os.name == 'nt' else 'bin/turkactuary-mcp')
+                run([str(python), '-m', 'pip', 'install', '--disable-pip-version-check', '--no-deps', str(artifact)])
+                stdout = run([str(entry)], stdin=stdin)
+                results = {}
+                for line in stdout.splitlines():
+                    obj = json.loads(line)
+                    if obj.get("id") is not None:
+                        results[obj["id"]] = obj
+                self.assertEqual(set(results), {1, 2, 3, 4, 5})
+                self.assertEqual(results[1]["result"]["protocolVersion"], "2025-06-18")
+                self.assertEqual(results[1]["result"]["serverInfo"]["name"], "turkactuary")
+                for i in (2, 3, 4, 5):
+                    self.assertIs(results[i]["result"].get("isError"), False)
+                search = json.loads(results[2]["result"]["content"][0]["text"])
+                self.assertEqual(len(search["parcalar"]), 2)
+                self.assertTrue(all(h["id"] and h["excerpt"] for h in search["parcalar"]))
+                is_res = json.loads(results[3]["result"]["content"][0]["text"])
+                self.assertIn("tazminat", is_res)
+                doc = json.loads(results[4]["result"]["content"][0]["text"])
+                self.assertEqual(doc["id"], "mevzuat-5684_consolidated:25")
+                self.assertTrue(doc["excerpt"])
+                sup_res = json.loads(results[5]["result"]["content"][0]["text"])
+                self.assertIn("toplam_tazminat", sup_res)
 
 
 if __name__ == "__main__":
