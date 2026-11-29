@@ -8,15 +8,31 @@
   }
  },
  "names": {
-  "rule": "Uzman A'nın bulduğu ve metinde doğrulanan gerçek kişi adları → '...' (sitedeki maskeleme biçimi)",
+  "rule": "YZ incelemesinin ve scripts/privacy_scan_caselaw.py taramasının bulduğu, metinde doğrulanan gerçek kişi adları → '...' (sitedeki maskeleme biçimi)",
   "counts": {
    "1177743500": 1,
    "391671100": 1,
    "445271500": 8,
-   "510794500": 1,
+   "510794500": 2,
    "895421400": 1,
    "941385200": 1,
-   "149785000": 4
+   "149785000": 4,
+   "1203227700": 2,
+   "462102600": 3,
+   "787092100": 1,
+   "787723800": 2
+  }
+ },
+ "registry_numbers": {
+  "rule": "işyeri sicil numarası → '...'",
+  "counts": {
+   "149785000": 1
+  }
+ },
+ "employer_names": {
+  "rule": "sitenin başka yerde maskelediği işveren adı → sitedeki biçim ('T... ')",
+  "counts": {
+   "149785000": 1
   }
  }
 }

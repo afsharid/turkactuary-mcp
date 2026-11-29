@@ -1,0 +1,42 @@
+{
+ "reviewer": "yz:eu.anthropic.claude-opus-4-6-v1",
+ "kind": "YZ incelemesi (insan uzman değil)",
+ "role": "AGENTS.md 'YZ rolleri': gizlilik ve materyal kontrolü = Uzman A + kod denetimi",
+ "reason": "2026-11-18 incelemesi ve o günkü kod taraması tek başına duran ön adları kaçırdı.",
+ "files_reviewed": 49,
+ "method": [
+  "kod denetimi: scripts/privacy_scan_caselaw.py (ön ad listesi, unvan kalıbı); maskeleme sonrası 49 dosyada bulgu yok",
+  "Uzman A: maskelenmiş 49 karar yedi grupta baştan sona okutuldu (ai-models ask bedrock)",
+  "ek okuma: işi yürüten ajanın (yz:claude-mythos-5-2) beş alt okuyucusu maskeleme öncesi metni okudu; kod taramasıyla aynı adları buldu"
+ ],
+ "masked_in_this_round": {
+  "names": 9,
+  "registry_numbers": 1,
+  "employer_names": 1,
+  "files": 6
+ },
+ "expert_a_result": {
+  "clean": 48,
+  "flagged": 1,
+  "flagged_note": "149785000: sitenin kısmen maskelediği işveren adı ('T... Döküm'); açık kalan tek yer aynı biçime getirildi. Uzman A bir grupta yargı çevresi adını da işaretledi; mahkeme adı kişisel veri sayılmadı ve maskelenmedi."
+ },
+ "scan_after_masking": {
+  "files": 49,
+  "with_hits": 0
+ },
+ "limitations": [
+  "Ön ad listesi sonludur ve bilinen bulgularla denendi; görülmemiş adlarda yakalama oranı ölçülmedi.",
+  "Tek başına duran soyadlar kod taramasından kaçabilir.",
+  "YZ okuması insan incelemesi değildir ve kesin güvence vermez."
+ ],
+ "raw_outputs": "git dışında: ~/.local/state/actuaryllm/caselaw-privacy-evidence-2026-11-29/",
+ "raw_outputs_sha256": {
+  "list-aa.out": "a86598f97f73e644676295964f9d417a3f9d94ff4a82025bae18392dbefe766d",
+  "list-ab.out": "e82897c8469794f80cbf2970761b9e4770ef1fc3ee1ab08d35da4a34c9653110",
+  "list-ac.out": "05ba6d653866c0d7631cfba72d85a30938fa638a30dd206eef7bf84c34cf7ed6",
+  "list-ad.out": "e34105bf658a65e222682cb582600e7298f8975edee359ff9be3f7a12a445886",
+  "list-ae.out": "7e22b76e385cfc6d2c5169f2f98f6c92339f8d92c20fbeea361969d1b5dede8e",
+  "list-af.out": "63bc9fe598c2fd864b729aee94e12e5cbf8f9954bb8e330cf8f7d37430ffb6bc",
+  "list-ag.out": "2a10727c393c244cb7fbf08d3416eb615d9fdac23baa73a618361ae99ede286a"
+ }
+}

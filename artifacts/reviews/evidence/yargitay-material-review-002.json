@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "report_kind": "material_review_decision",
-  "recorded_at": "2026-11-18T11:43:56Z",
+  "recorded_at": "2026-11-29T14:47:44Z",
   "reviewer": {
     "handle": "yz:eu.anthropic.claude-opus-4-6-v1",
     "kind": "YZ incelemesi (insan uzman değil)",
@@ -13,18 +13,28 @@
       "path": "artifacts/reviews/evidence/yargitay-source-permission-001.json",
       "sha256": "90449ecf5464822f53229fc139823fb1b5201c495236372ab9d6a62b69d8ae22"
     },
-    "code_privacy_scan": "scripts/privacy_scan_caselaw.py: T.C. kimlik, telefon, IBAN, e-posta, plaka; maskelenmiş kopyada bulgu yok",
+    "code_privacy_scan": {
+      "script": "scripts/privacy_scan_caselaw.py",
+      "sha256": "053a648434f503092b6a814f4533537746a3b4a994be9d85defe9211b1a04eb4",
+      "covers": "T.C. kimlik, telefon, IBAN, e-posta, plaka, ön ad listesi, unvan sonrası ad",
+      "result": {
+        "files": 49,
+        "with_hits": 0
+      }
+    },
     "ai_privacy_review": {
-      "path": "evidence/caselaw-privacy-2026-11-18/summary.json",
-      "sha256": "7d1bcf142850f32e2a03a4b1db7923bd1bc731ae398f992ec7e9ce8458473718"
+      "path": "evidence/caselaw-privacy-2026-11-29/summary.json",
+      "sha256": "93653d9cb79fa22b261fb11b362c470a0a843914d5fbdd289ed36bcbfeedce17"
     },
     "redactions": {
       "path": "data/caselaw/redactions.json",
-      "sha256": "3ac8f0a66bebf2ce801dfbf7ae471d026bc77d119dcbe6901b298598c67b9fb0"
+      "sha256": "bc74c60b497f6660932fcda9cc08486c18623bcade84f24de3f0a196096f9093"
     }
   },
   "decision": "approved",
   "no_personal_data": true,
+  "supersedes": "artifacts/reviews/evidence/yargitay-material-review-001.json",
+  "limitations": "Kod taraması ve YZ okuması bulgu vermedi. Ön ad listesi sonludur; bu kayıt kesin güvence değildir.",
   "documents": [
     {
       "id": "895421400",

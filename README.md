@@ -40,8 +40,9 @@ En yeni MCP protokolünde (`2025-06-18`) `mevzuat_ara`, `belge_getir` ve `asgari
 > **Bilirkişi raporu yerine geçmez.** Parametreler mahkemeye, daireye ve tarihe göre değişebilir. Her sonuç, kullanılan
 > varsayımları ve dayandığı Yargıtay kararlarının kimliklerini listeler.
 
-`mevzuat_ara` bu konuda 49 seçilmiş Yargıtay kararını da arar (4. HD 2021–2026; 17. ve 21. HD 2009–2020; kişisel veriler
-maskelendi). Araçların varsayılanları bu kararlardan çıkarıldı:
+`mevzuat_ara` bu konuda 49 seçilmiş Yargıtay kararını da arar (4. HD 2021–2026; 17. ve 21. HD 2009–2020). Kişi adları ve
+plakalar kod taraması ve YZ incelemesiyle maskelendi; bu inceleme insan incelemesi değildir ve kesin güvence vermez.
+Maskelenmemiş bir ad görürseniz lütfen bildirin. Araçların varsayılanları bu kararlardan çıkarıldı:
 
 - **Bakiye ömür:** TRH 2010, kaza/ölüm tarihindeki yaşa göre, kesirli yaşta doğrusal ara değer. Taleple bağlılık (ör. PMF 1931) için `bakiye_omur_yil` elle verilebilir.
 - **Bilinen dönem:** kaza/ölüm tarihinden hesap tarihine, verilen gelirlerle, iskontosuz. Dönemler `[olay, hesap)` yarım-açık aralığı boşluksuz ve örtüşmesiz kaplar; yalnız olay=hesap (aynı gün) için boş liste geçerli.
@@ -217,7 +218,7 @@ any other MCP client.
 **Tools**
 
 - `mevzuat_ara` (search): 827 chunks of Turkish insurance law (Insurance Law No. 5684, regulations and communiqués,
-  consolidated), 16 teaching notes and 49 selected, anonymised Yargıtay decisions. Hybrid search (BM25 + Qwen3-Embedding-4B) as measured in the project when a local
+  consolidated), 16 teaching notes and 49 selected Yargıtay decisions (names and licence plates masked via code scan and AI review). Hybrid search (BM25 + Qwen3-Embedding-4B) as measured in the project when a local
   embedding model is available; BM25 otherwise. Returns chunk id, title, source and text for citation.
 - `belge_getir` (get document): full text of a chunk by id.
 - `madde_getir` (get article): full consolidated text of a single legislation article by source (source_id, or law number when unambiguous) and article (e.g. `{"kaynak":"5684","madde":23}`); `atiflar` lists the chunk ids for citation.
@@ -229,7 +230,8 @@ any other MCP client.
   `destekten_yoksun_kalma` (loss of support). TRH 2010 life table, progressive annuity (10% growth / 10% discount), shares,
   reductions; every result lists its assumptions and the decision ids it relies on. Known-period income slices cover
   `[event, calculation)` half-open with no gaps or overlaps; an empty list is valid only when event and calculation are the
-  same day. Search also covers 49 selected, anonymised Yargıtay decisions. Not a substitute for an expert report.
+  same day. Search also covers 49 selected Yargıtay decisions; personal names and licence plates were masked via code scan
+  and AI review (not human review and not guaranteed complete — please report any unmasked name). Not a substitute for an expert report.
 - `asgari_ucret`: Turkish monthly minimum wage 2008–2026 (gross and net, from the Ministry of Labour tables). When a passive
   slice exists and no passive income is given, the net minimum wage at the calculation date is used; a widow's remarriage
   probability defaults to the AYİM table (minus 5 points per child under 18).

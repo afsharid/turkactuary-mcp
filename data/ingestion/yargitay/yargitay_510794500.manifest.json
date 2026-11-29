@@ -6,7 +6,7 @@
   "domain": "non_life",
   "kind": "official",
   "input_path": "data/official/yargitay/yargitay_510794500.txt",
-  "input_sha256": "415f428f69a85ba1f9391737dbfc4985994a579493ed41a1dfe48bd2de04a533",
+  "input_sha256": "306cb9a642f1fca6ef826b8b7db9e2e80b85ea2266c52de66cce7c367ae76000",
   "version": "karararama.yargitay.gov.tr, erişim 2026-11-18; kişisel veri maskelendi (data/caselaw/redactions.json)",
   "effective_from": "2010-01-26",
   "effective_until": null,
@@ -25,9 +25,9 @@
   "material_review": {
     "status": "approved",
     "reviewed_by": "yz:eu.anthropic.claude-opus-4-6-v1",
-    "reviewed_at": "2026-11-18T11:43:56Z",
-    "evidence_path": "artifacts/reviews/evidence/yargitay-material-review-001.json",
-    "evidence_sha256": "797cf55b7c91d16cccb357c8f0bba1bd14acc893b1c1b494c26e00bb3fe92a83",
+    "reviewed_at": "2026-11-29T14:47:44Z",
+    "evidence_path": "artifacts/reviews/evidence/yargitay-material-review-002.json",
+    "evidence_sha256": "144984f743e94645567f45f42610b95b8b894037fd097ca969a3755a77934fe9",
     "no_personal_data": true
   }
 }
