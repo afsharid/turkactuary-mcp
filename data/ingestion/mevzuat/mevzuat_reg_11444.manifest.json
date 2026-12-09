@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "document_id": "mevzuat-reg_11444",
+  "source_id": "mevzuat_reg_11444",
+  "title": "Karayolları Motorlu Araçlar Zorunlu Mali Sorumluluk Sigortasında Tarife Uygulama Esasları Hakkında Yönetmelik",
+  "domain": "pricing_risk",
+  "kind": "official",
+  "input_path": "data/official/mevzuat/mevzuat_reg_11444.txt",
+  "input_sha256": "56b8e5551e2e5e7825f7eedeb07532b8022f84005412003c14f4bcc3c23b37be",
+  "version": "mevzuat.gov.tr konsolide metin, erişim 2026-12-09 (sha256 56b8e5551e2e5e78)",
+  "effective_from": "2026-12-09",
+  "effective_until": null,
+  "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=11444&MevzuatTur=7&MevzuatTertip=5",
+  "chunk_chars": 2000,
+  "provenance_note": {
+    "accessed_at": "2026-12-09T09:02:53Z",
+    "official_status": "konsolide metnin resmî niteliği doğrulanmadı",
+    "rg_first_publication": "14.07.2007 / 26582",
+    "mevzuat_no": "11444",
+    "mevzuat_tur": 7,
+    "articles": null,
+    "genel_sartlar": false
+  },
+  "material_review": {
+    "status": "approved",
+    "reviewed_by": "yz:gemini-4-carbon",
+    "reviewed_at": "2026-12-09T09:02:53Z",
+    "evidence_path": "artifacts/reviews/evidence/mevzuat-material-review-003.json",
+    "evidence_sha256": "2086dff8db7397fbd33239f2820807aef7699808b292a1ed79cb7d5ef1641b7a",
+    "no_personal_data": true
+  }
+}

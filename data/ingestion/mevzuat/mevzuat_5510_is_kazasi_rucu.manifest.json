@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "document_id": "mevzuat-5510_is_kazasi_rucu",
+  "source_id": "mevzuat_5510_is_kazasi_rucu",
+  "title": "5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu — İş Kazası, Meslek Hastalığı, Maluliyet ve Rücu (m.13–25)",
+  "domain": "non_life",
+  "kind": "official",
+  "input_path": "data/official/mevzuat/mevzuat_5510_is_kazasi_rucu.txt",
+  "input_sha256": "e3408ed7f9651b2af8d0be8524c1e13b60c9461ed41def1f43106d8ea9ed616a",
+  "version": "mevzuat.gov.tr konsolide metin, erişim 2026-12-09 (sha256 e3408ed7f9651b2a); yalnız m.13-25",
+  "effective_from": "2026-12-09",
+  "effective_until": null,
+  "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5510&MevzuatTur=1&MevzuatTertip=5",
+  "chunk_chars": 2000,
+  "provenance_note": {
+    "accessed_at": "2026-12-09T09:02:53Z",
+    "official_status": "konsolide metnin resmî niteliği doğrulanmadı",
+    "rg_first_publication": "16.06.2006 / 26200",
+    "mevzuat_no": "5510",
+    "mevzuat_tur": 1,
+    "articles": "13-25",
+    "genel_sartlar": false
+  },
+  "material_review": {
+    "status": "approved",
+    "reviewed_by": "yz:gemini-4-carbon",
+    "reviewed_at": "2026-12-09T09:02:53Z",
+    "evidence_path": "artifacts/reviews/evidence/mevzuat-material-review-003.json",
+    "evidence_sha256": "2086dff8db7397fbd33239f2820807aef7699808b292a1ed79cb7d5ef1641b7a",
+    "no_personal_data": true
+  }
+}

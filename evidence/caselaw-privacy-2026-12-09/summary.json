@@ -1,0 +1,47 @@
+{
+ "reviewer": "yz:Qwen/Qwen3-32B@9216db5781bf21249d130ec9da846c4624c16137 + yz:mistralai/Mistral-Small-24B-Instruct-2501@8f4e4ef338fcc155464a42e15580e27a3bc91dd9",
+ "kind": "YZ incelemesi (insan uzman değil)",
+ "recorded_at": "2026-12-09T10:12:26Z",
+ "role": "İki bağımsız açık ağırlıklı model ailesiyle (Brev H100 GPU) 49 Yargıtay kararı ve 6 yeni mevzuat metni gizlilik/bütünlük denetimi + kod denetimi",
+ "files_reviewed": {
+  "caselaw": 49,
+  "new_legislation": 6,
+  "total": 55
+ },
+ "method": [
+  "kod denetimi: scripts/privacy_scan_caselaw.py -> 49 dosyada bulgu yok (with_hits=0)",
+  "kod denetimi: scripts/ingest_mcp_mevzuat_003.py -> 6 yeni konsolide mevzuatta TCKN/plaka/IBAN/e-posta/telefon kalıbı yok (0 bulgu)",
+  "bağımsız GPU model ailesi 1: Qwen/Qwen3-32B (rev 9216db5781bf21249d130ec9da846c4624c16137) ile 55 belgenin tamamı 10.000 karakterlik örtüşen pencerelerle tarandı",
+  "bağımsız GPU model ailesi 2: mistralai/Mistral-Small-24B-Instruct-2501 (rev 8f4e4ef338fcc155464a42e15580e27a3bc91dd9) ile 55 belgenin tamamı 10.000 karakterlik örtüşen pencerelerle tarandı",
+  "manuel doğrulama: işaretlenen 10 tekil Yargıtay kararında ve 1 yönetmelikte tüm kişi/plaka alanlarının zaten '...' ile maskelenmiş olduğu veya yönetmelik matbu form başlığı olduğu doğrulandı"
+ ],
+ "auditor_results": {
+  "qwen3-32b": {
+   "clean": 52,
+   "flagged": 3,
+   "verified_unmasked_pii": 0,
+   "items_sha256": "ccd0da4a8f2e1ff8a52784af2297e7ed7bd01e79e6ec69e40acb5e75853368cc"
+  },
+  "mistral-small-24b": {
+   "clean": 45,
+   "flagged": 10,
+   "verified_unmasked_pii": 0,
+   "items_sha256": "0b8ddeb192754a8923bdbea8c0d3fed407d833a785040bb19acfc5b2d23da4b6"
+  }
+ },
+ "masked_in_this_round": {
+  "names": 0,
+  "registry_numbers": 0,
+  "plates": 0,
+  "files": 0
+ },
+ "scan_after_audit": {
+  "files": 49,
+  "with_hits": 0
+ },
+ "limitations": [
+  "YZ okuması insan incelemesi değildir (YZ incelemesi (insan uzman değil)) ve kesin hukuki/KVKK güvencesi vermez.",
+  "Ön ad listesi ve düzenli ifade kuralları sonludur; bağlamsal dolaylı tanımlayıcıları tek başına garanti etmez."
+ ],
+ "raw_outputs": "git dışında: artifacts/brev/reports-2026-12-09/pii_audit_report.json"
+}

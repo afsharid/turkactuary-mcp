@@ -38,6 +38,8 @@ SOURCES = {
     "sgk": "Yalnız rücuya tabi SGK gelirlerinin ilk peşin sermaye değeri düşülür (17. HD kararları, data/caselaw)",
     "asgari": "ÇSGB asgari ücret tablosu, data/tables/asgari_ucret.json; karar tarihine en yakın bilinen asgari ücret (4. HD: 1139546000)",
     "ayim": "AYİM tablosu, data/tables/ayim_evlenme_ihtimali.json; 18 yaş altı her çocuk için 5 puan indirim (4. HD: 920837400; 17. HD: 453879800, 470876100)",
+    "faiz_guncelleme": "3095 s. Kanun m.3 ve TBK m.121: kısmi ödemeler hesap tarihine kadar basit faizle güncellenir, bileşik faiz yürütülmez",
+    "garame": "2918 s. KTK m.96 ve 6102 s. TTK m.1427: zararlar toplamı kaza başı teminat limitini aşarsa limit hak sahiplerine alacakları oranında (garame) paylaştırılır",
 }
 AGI_END = date(2022, 1, 1)  # 7349 s. Kanun: 2022'den itibaren asgari geçim indirimi yok
 _TABLE: dict[str, dict[int, Decimal]] | None = None
@@ -581,3 +583,203 @@ def _split(segments: list[dict[str, Any]], cuts: list[date]) -> list[dict[str, A
         for a, b in zip(points, points[1:]):
             out.append({**s, "baslangic": a, "bitis": b, "tutar": s["tutar"] * Decimal((b - a).days) / total})
     return out
+
+
+def _rate_periods(periods: Any, start: date, end: date) -> list[tuple[date, date, Decimal]]:
+    """[start, end) aralığını boşluksuz ve örtüşmesiz kaplayan yıllık basit faiz dönemleri."""
+    if not isinstance(periods, list) or (not periods and start != end):
+        raise InputError("oran_donemleri boş olmayan liste olmalı: [{baslangic, bitis, yillik_faiz_orani}].")
+    rows = []
+    for p in periods:
+        if not isinstance(p, dict) or set(p) - {"baslangic", "bitis", "yillik_faiz_orani"}:
+            raise InputError("oran_donemleri öğeleri {baslangic, bitis, yillik_faiz_orani} nesnesi olmalı.")
+        a = _date(p.get("baslangic"), "baslangic")
+        b = _date(p.get("bitis"), "bitis")
+        if b <= a:
+            raise InputError("oran_donemleri bitişi başlangıcından sonra olmalı.")
+        rows.append((a, b, _d(p.get("yillik_faiz_orani"), "yillik_faiz_orani", lo="0", hi="10")))
+    rows.sort()
+    for (_, prev_end, _), (cur_start, _, _) in zip(rows, rows[1:]):
+        if cur_start < prev_end:
+            raise InputError("oran_donemleri çakışan veya yinelenen kayıt içeriyor.")
+    if start == end:
+        return []
+    cur = start
+    out = []
+    for a, b, r in rows:
+        if a > cur:
+            raise InputError(f"oran_donemleri {cur} tarihinden itibaren boşluk bırakıyor.")
+        a2, b2 = max(a, cur), min(b, end)
+        if b2 > a2:
+            out.append((a2, b2, r))
+            cur = b2
+    if cur < end:
+        raise InputError(f"oran_donemleri {end} tarihine kadar uzanmalı (son: {cur}).")
+    return out
+
+
+@_calculation_input_errors
+def odeme_guncelle(**args: Any) -> dict[str, Any]:
+    """Hesap öncesi yapılan kısmi ödemeleri basit faizle hesap tarihine günceller (onceki_odemeler_guncel girdisi üretir)."""
+    hesap = _date(args.get("hesap_tarihi"), "hesap_tarihi")
+    yillik_gun_raw = args.get("yillik_gun")
+    yillik_gun = 365 if yillik_gun_raw is None else int(_whole(yillik_gun_raw, "yillik_gun", lo="360", hi="366"))
+    if yillik_gun not in (360, 365):
+        raise InputError("yillik_gun yalnız 365 (varsayılan) veya 360 olabilir.")
+    items = args.get("odemeler")
+    if not isinstance(items, list) or not 1 <= len(items) <= 500:
+        raise InputError("odemeler 1–500 öğeli liste olmalı.")
+    allowed_keys = {"odeme_tarihi", "tutar", "yillik_faiz_orani", "oran_donemleri", "etiket"}
+    rows_out = []
+    total_principal = Decimal(0)
+    total_interest = Decimal(0)
+    by_label: dict[str, Decimal] = {}
+    for idx, item in enumerate(items):
+        if not isinstance(item, dict) or set(item) - allowed_keys:
+            raise InputError(f"odemeler[{idx}]: izinli alanlar odeme_tarihi, tutar, yillik_faiz_orani, oran_donemleri, etiket.")
+        pay_date = _date(item.get("odeme_tarihi"), "odeme_tarihi")
+        if pay_date > hesap:
+            raise InputError("odeme_tarihi hesap_tarihi'nden sonra olamaz.")
+        principal = _d(item.get("tutar"), "tutar", lo="0").quantize(CENT, ROUND_HALF_UP)
+        if principal <= 0:
+            raise InputError("tutar pozitif olmalı.")
+        label = item.get("etiket")
+        if label is not None and (not isinstance(label, str) or not label.strip()):
+            raise InputError("etiket boş olmayan dizgi ya da null olmalı.")
+        label = label.strip() if isinstance(label, str) else None
+        has_single = item.get("yillik_faiz_orani") is not None
+        has_periods = item.get("oran_donemleri") is not None
+        if has_single == has_periods:
+            raise InputError("Her ödeme için yillik_faiz_orani veya oran_donemleri alanlarından tam biri verilmelidir.")
+        days = (hesap - pay_date).days
+        slices = []
+        raw_interest = Decimal(0)
+        if has_single:
+            rate = _d(item["yillik_faiz_orani"], "yillik_faiz_orani", lo="0", hi="10")
+            raw_interest = principal * rate * Decimal(days) / Decimal(yillik_gun)
+            if days > 0:
+                slices.append({"baslangic": str(pay_date), "bitis": str(hesap), "gun": days,
+                               "yillik_faiz_orani": str(rate), "faiz": _money(raw_interest)})
+        else:
+            for a, b, rate in _rate_periods(item["oran_donemleri"], pay_date, hesap):
+                seg_days = (b - a).days
+                seg_int = principal * rate * Decimal(seg_days) / Decimal(yillik_gun)
+                raw_interest += seg_int
+                slices.append({"baslangic": str(a), "bitis": str(b), "gun": seg_days,
+                               "yillik_faiz_orani": str(rate), "faiz": _money(seg_int)})
+        interest = raw_interest.quantize(CENT, ROUND_HALF_UP)
+        updated = principal + interest
+        total_principal += principal
+        total_interest += interest
+        if label is not None:
+            by_label[label] = by_label.get(label, Decimal(0)) + updated
+        rows_out.append({
+            "etiket": label,
+            "odeme_tarihi": str(pay_date),
+            "gun": days,
+            "anapara": _money(principal),
+            "faiz": _money(interest),
+            "guncel_tutar": _money(updated),
+            "dilimler": slices,
+        })
+    total_updated = total_principal + total_interest
+    notes = [
+        f"Basit faiz uygulandı (anapara × yıllık_oran × gün / {yillik_gun}); faize faiz yürütülmedi ({SOURCES['faiz_guncelleme']}).",
+        "Faiz oranları kullanıcı girdisidir; uygulanacak faiz türünü (kanuni faiz / ticari avans faizi) uyuşmazlık niteliğine ve 3095 s. Kanun dönem oranlarına göre doğrulayın.",
+    ]
+    return {
+        "hesap_tarihi": str(hesap),
+        "yillik_gun": yillik_gun,
+        "odemeler": rows_out,
+        "toplam_anapara": _money(total_principal),
+        "toplam_faiz": _money(total_interest),
+        "toplam_guncel": _money(total_updated),
+        "etiket_toplamlari": {k: _money(v) for k, v in by_label.items()},
+        "varsayimlar": notes,
+    }
+
+
+@_calculation_input_errors
+def police_teminat_limiti(**args: Any) -> dict[str, Any]:
+    """Poliçe muafiyeti, kişi başı limit ve KTK m.96 kaza başı garame (orantılı) teminat limiti dağılımı."""
+    raw_claims = args.get("talepler")
+    if not isinstance(raw_claims, list) or not 1 <= len(raw_claims) <= 200:
+        raise InputError("talepler 1–200 öğeli liste olmalı: [{etiket, tutar}].")
+    kisi_limit = (_d(args["kisi_basi_limit"], "kisi_basi_limit", lo="0").quantize(CENT, ROUND_HALF_UP)
+                  if args.get("kisi_basi_limit") is not None else None)
+    kaza_limit = (_d(args["kaza_basi_limit"], "kaza_basi_limit", lo="0").quantize(CENT, ROUND_HALF_UP)
+                  if args.get("kaza_basi_limit") is not None else None)
+    if kisi_limit is None and kaza_limit is None:
+        raise InputError("kisi_basi_limit veya kaza_basi_limit alanlarından en az biri verilmelidir.")
+    onceki = (_d(args["onceki_limit_kullanim"], "onceki_limit_kullanim", lo="0").quantize(CENT, ROUND_HALF_UP)
+              if args.get("onceki_limit_kullanim") is not None else Decimal(0))
+    if onceki > 0 and kaza_limit is None:
+        raise InputError("onceki_limit_kullanim yalnız kaza_basi_limit verildiğinde kullanılabilir.")
+    muafiyet = (_d(args["muafiyet"], "muafiyet", lo="0").quantize(CENT, ROUND_HALF_UP)
+                if args.get("muafiyet") is not None else Decimal(0))
+    seen_labels: set[str] = set()
+    claims = []
+    for idx, item in enumerate(raw_claims):
+        if not isinstance(item, dict) or set(item) != {"etiket", "tutar"}:
+            raise InputError(f"talepler[{idx}]: yalnız etiket ve tutar alanları bekleniyor.")
+        label = item.get("etiket")
+        if not isinstance(label, str) or not label.strip():
+            raise InputError(f"talepler[{idx}].etiket boş olmayan dizgi olmalı.")
+        label = label.strip()
+        if label in seen_labels:
+            raise InputError(f"Tekrarlanan etiket: {label}")
+        seen_labels.add(label)
+        tutar = _d(item.get("tutar"), "tutar", lo="0").quantize(CENT, ROUND_HALF_UP)
+        after_ded = max(Decimal(0), tutar - muafiyet)
+        capped = min(after_ded, kisi_limit) if kisi_limit is not None else after_ded
+        claims.append({"etiket": label, "talep": tutar, "muafiyet_sonrasi": after_ded, "kisi_limiti_sonrasi": capped})
+    total_claim = sum((c["talep"] for c in claims), Decimal(0))
+    total_capped = sum((c["kisi_limiti_sonrasi"] for c in claims), Decimal(0))
+    remaining_agg = max(Decimal(0), kaza_limit - onceki) if kaza_limit is not None else None
+    garame = bool(remaining_agg is not None and total_capped > remaining_agg and total_capped > 0)
+    if not garame:
+        ratio_str = "1"
+        payouts = [c["kisi_limiti_sonrasi"] for c in claims]
+    else:
+        assert remaining_agg is not None
+        ratio = remaining_agg / total_capped
+        ratio_str = str(ratio.quantize(Decimal("0.000001"), ROUND_HALF_UP))
+        exact = [c["kisi_limiti_sonrasi"] * ratio for c in claims]
+        floored = [(v // CENT) * CENT for v in exact]
+        diff_cents = int(((remaining_agg - sum(floored, Decimal(0))) / CENT).to_integral_value(ROUND_HALF_UP))
+        order = sorted(range(len(claims)), key=lambda i: (exact[i] - floored[i], claims[i]["kisi_limiti_sonrasi"], -i), reverse=True)
+        payouts = list(floored)
+        for i in order[:max(0, diff_cents)]:
+            payouts[i] += CENT
+    rows_out = []
+    total_payout = Decimal(0)
+    total_excess = Decimal(0)
+    for c, pay in zip(claims, payouts):
+        excess = max(Decimal(0), c["talep"] - pay)
+        total_payout += pay
+        total_excess += excess
+        rows_out.append({
+            "etiket": c["etiket"],
+            "talep": _money(c["talep"]),
+            "kisi_limiti_sonrasi": _money(c["kisi_limiti_sonrasi"]),
+            "sigortaci_odemesi": _money(pay),
+            "asan_bakiye": _money(excess),
+        })
+    notes = [
+        f"KTK m.96 garame (orantılı paylaştırma): {'uygulandı' if garame else 'gerekmedi (toplam talep kalan kaza limitini aşmıyor)'} ({SOURCES['garame']}).",
+        "Teminat limitini aşan bakiye sigortacının sorumluluğu dışındadır; genel hükümlere göre zarar sorumlusundan talep edilebilir.",
+    ]
+    if muafiyet > 0:
+        notes.append(f"Her talepten kişi başı limit öncesi {_money(muafiyet)} TL poliçe muafiyeti düşüldü.")
+    if onceki > 0:
+        notes.append(f"Kaza başı limitten önceki limit kullanımı ({_money(onceki)} TL) düşüldü.")
+    return {
+        "garame_uygulandi": garame,
+        "garame_orani": ratio_str,
+        "kalan_kaza_limiti": _money(remaining_agg) if remaining_agg is not None else None,
+        "toplam_talep": _money(total_claim),
+        "toplam_sigortaci_odemesi": _money(total_payout),
+        "toplam_asan_bakiye": _money(total_excess),
+        "hak_sahipleri": rows_out,
+        "varsayimlar": notes,
+    }

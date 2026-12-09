@@ -17,7 +17,9 @@ jobs:
         with:
           python-version: "3.11"
       - name: Unit tests
-        run: python -m unittest discover -s tests -v
+        run: |
+          python -m unittest discover -s tests -v
+          python -m unittest tests/eval_public.py -v
       - name: Build the wheel
         run: |
           python -m pip install --quiet build
@@ -30,7 +32,9 @@ jobs:
           need = ["actuaryllm_mcp/_bundle/data/sources.json",
                   "actuaryllm_mcp/_bundle/data/tables/trh2010_bakiye_omur.json",
                   "actuaryllm_mcp/_bundle/data/vectors/qwen3-embedding-4b.json.gz",
-                  "actuaryllm_mcp/_bundle/artifacts/reviews/evidence/mevzuat-material-review-001.json"]
+                  "actuaryllm_mcp/_bundle/data/vectors/qwen3-embedding-0.6b.json.gz",
+                  "actuaryllm_mcp/_bundle/artifacts/reviews/evidence/mevzuat-material-review-001.json",
+                  "actuaryllm_mcp/_bundle/artifacts/reviews/evidence/mevzuat-material-review-003.json"]
           missing = [n for n in need if n not in names]
           assert not missing, missing
           print(sum(n.startswith("actuaryllm_mcp/_bundle/") for n in names), "bundled files")

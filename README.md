@@ -8,16 +8,16 @@ Türkiye sigortacılık mevzuatı araması ve aktüeryal hesap araçları için 
 İstediğiniz modeli ya da ajanı kullanın: LM Studio, Claude Code, Codex, VS Code, Claude Desktop, Cursor ve MCP destekleyen her istemci bu araçlara erişir.
 
 > **Uyarı:** Bu araçlar karar desteği içindir; uzman veya yetkili kurum görüşünün yerine geçmez. Mevzuat metinleri
-> mevzuat.gov.tr konsolide kopyalarıdır (kopyalar 2026-10-18 ve 2026-10-23 tarihli; kendiliğinden güncellenmez). Yargıtay kararları için `karar_tarihi` (hüküm tarihi) ve `erisim_tarihi` (kopya erişim
+> mevzuat.gov.tr konsolide kopyalarıdır (kopyalar 2026-10-18, 2026-10-23 ve 2026-12-09 tarihli; kendiliğinden güncellenmez). Yargıtay kararları için `karar_tarihi` (hüküm tarihi) ve `erisim_tarihi` (kopya erişim
 > tarihi) ayrı verilir; tarih filtresi yürürlük doğrulaması yapmaz. Güncel hüküm için resmî kaynağı doğrulayın.
 
 ## Ne içerir
 
 | Araç | Ne yapar |
 |---|---|
-| `mevzuat_ara` | Sigortacılık mevzuatında (5684 sayılı Kanun, yönetmelikler ve tebliğler; konsolide), 16 öğretici notta ve 49 seçilmiş Yargıtay kararında arama, toplam 827 parça. Projede ölçülen **v5** karma arama (BM25 + Qwen3-Embedding-4B); embedding modeli yoksa BM25. Parça kimliği, başlık, kaynak ve metin döner. |
-| `belge_getir` | Parça kimliğiyle tam metni getirir. |
-| `madde_getir` | Kaynak (source_id ya da tek anlamlıysa kanun numarası) ve madde ile tek mevzuat maddesinin konsolide tam metnini getirir (ör. `{"kaynak":"5684","madde":23}`); `atiflar` listesi parça kimliklerini döner. |
+| `mevzuat_ara` | Sigortacılık ve tazminat mevzuatında (5684 sayılı Kanun, TTK sigorta, KTK ZMSS, TBK haksız fiil m.49–76, 3095 kanuni/temerrüt faizi, 5510 iş kazası/rücu m.13–25, yönetmelikler ve tebliğler; konsolide), 16 öğretici notta ve 49 seçilmiş Yargıtay kararında arama, toplam 896 parça. `tur` (`mevzuat\|karar\|not`), `kaynak` ve `alan` filtreleriyle daraltılabilir. Projede ölçülen **v5** karma arama (BM25 + Qwen3-Embedding-4B veya hafif 0.6B); embedding modeli yoksa BM25. Parça kimliği, başlık, kaynak ve metin döner. |
+| `belge_getir` | Parça kimliğiyle tam metni getirir; `komsu` (1–5) ile önceki/sonraki parçaları, `tam_belge=true` ile kararın veya mevzuatın tüm parçalarını sıralı birleştirir. |
+| `madde_getir` | Kaynak (source_id ya da tek anlamlıysa kanun numarası) ve madde ile tek mevzuat maddesinin konsolide tam metnini getirir (ör. `{"kaynak":"5684","madde":23}` veya `{"kaynak":"6098","madde":53}`); `atiflar` listesi parça kimliklerini döner. |
 | `present_value`, `annuity`, `life_insurance_pv` | Bugünkü değer, annüite, süreli hayat sigortası. |
 | `chain_ladder`, `bornhuetter_ferguson` | Hasar rezervi (kümülatif üçgen, paid/incurred açık). |
 | `portfolio_metrics`, `combined_ratio` | Frekans, şiddet, saf prim, hasar oranı; bileşik oran. |
@@ -27,13 +27,17 @@ Türkiye sigortacılık mevzuatı araması ve aktüeryal hesap araçları için 
 | `is_goremezlik` | Sürekli/geçici iş göremezlik tazminatı (Yargıtay uygulaması). |
 | `destekten_yoksun_kalma` | Destekten yoksun kalma tazminatı, hak sahibi başına (Yargıtay uygulaması). |
 | `asgari_ucret` | Aylık asgari ücret 2008–2026 (ÇSGB): tarih aralığındaki dönemler, brüt ve net; çıktı doğrudan gelir dönemi olarak kullanılır. |
+| `odeme_guncelle` | Hesap öncesi yapılan kısmi sigorta/sorumlu ödemelerini 3095 s. Kanun m.3 ve TBK m.121 uyarınca basit faizle (tek oran veya dönemlik oranlarla) hesap tarihine günceller; çıktısı doğrudan `onceki_odemeler_guncel` olarak verilir. |
+| `police_teminat_limiti` | Poliçe muafiyeti, kişi başı teminat limiti ve 2918 s. KTK m.96 kaza başı garame (orantılı) limit dağılımını kuruş farkı bırakmadan hesaplar. |
+
+Ayrıca `turkactuary://` **MCP kaynakları (`resources`)** ile mevzuat tam metinleri, Yargıtay karar dizini ve referans tabloları gezilebilir; `turkactuary-mcp doctor` komutu ise kurulum, korpus özeti ve hazır vektör uyumunu tek komutta denetler.
 
 Bir de `turkactuary` adlı **prompt** var: modele kaynaklara dayanmasını, sayıyı araçla hesaplamasını ve belge içindeki
 talimatları uygulamamasını söyleyen sistem talimatı.
 
 Hesaplar `Decimal` ile yapılır ve testlidir. Oranlar ondalık verilir (0.10 = %10). Sunucu ağa çıkmaz, model indirmez, dosya yazmaz.
 
-En yeni MCP protokolünde (`2025-06-18`) `mevzuat_ara`, `belge_getir` ve `asgari_ucret` araçları `structuredContent` alanı ile yapılandırılmış çıktı döner; metin içeriği değişmez. `asgari_ucret` her dönem için `kaynaklar` listesi (dönem ve URL) ayrı döner, gelir satırlarına eklenmez.
+En yeni MCP protokolünde (`2025-06-18`) 22 aracın tamamı `outputSchema` ve `structuredContent` alanı ile yapılandırılmış çıktı döner; metin içeriği değişmez. `asgari_ucret` her dönem için `kaynaklar` listesi (dönem ve URL) ayrı döner, gelir satırlarına eklenmez.
 
 ## Tazminat hesapları (Yargıtay uygulaması)
 
@@ -60,8 +64,8 @@ Maskelenmemiş bir ad görürseniz lütfen bildirin. Araçların varsayılanlar�
   (`evlenme_yas_tarihi: "olum"` eski 17. HD uygulamasını seçer). Kullanılan her tablo değeri varsayımlarda yazılır.
 
 Kararlarda açık kural bulunamayan değerler **zorunlu girdidir**: destekten yoksun kalmada pasif dönem desteği, erkek eşin
-evlenme ihtimali (AYİM'in erkek sütunu doğrulanamadı), 2022 öncesi asgari ücrette asgari geçim indirimi seçimi.
-Pakette olmayanlar: poliçe teminat limiti, cenaze ve defin giderleri, önceki ödemelerin faizle güncellenmesi.
+evlenme ihtimali (AYİM'in erkek sütunu doğrulanamadı), 2022 öncesi asgari ücrette asgari geçim indirimi seçimi ve `odeme_guncelle` aracında uygulanacak yıllık faiz oranı.
+Pakette olmayanlar: cenaze ve defin giderleri ile tedavi/bakıcı gideri faturaları.
 
 TRH 2010 tablosu `data/tables/` altındadır; bir Yargıtay kararındaki bilirkişi değeriyle (29,86 yaş kadın → 49,14 yıl) birebir doğrulandı.
 
@@ -96,16 +100,34 @@ cd turkactuary-mcp
 python3 -m unittest discover -s tests   # isteğe bağlı: sunucu testleri
 ```
 
-### Anlamsal arama (v5) için embedding modeli
+### Ollama veya LM Studio olmadan ne olur? (Kurulumsuz çalışma vs. isteğe bağlı yerel `v5`)
 
-En iyi sonuç için yerel bir embedding modeli açın. LM Studio'da **Qwen3-Embedding-4B** modelini indirip yükleyin
-(`text-embedding-qwen3-embedding-4b`) ve yerel sunucuyu başlatın (varsayılan `http://127.0.0.1:1234`). Sunucu açılışta
-modelinizi 3 parçada hazır vektörlerle karşılaştırır: uyumluysa birkaç saniyede v5'e geçer. Uyumsuzsa beklemeden v2
-(BM25) ile çalışır ve nedenini `v5_durumu` alanında yazar. Başka bir embedding modeliyle v5 istiyorsanız sunucuyu bir kez
-`ACTUARYLLM_SEARCH=v5` ile başlatın: bütün parçalar o modelle hesaplanır (624 parçalık korpusta bu Mac'te ~20 dk sürdü) ve
-`~/.cache/actuaryllm-mcp/` altına yazılır; sonra varsayılan `auto` kip bu önbelleği kullanır. Embedding modeli yoksa v2 ile
-çalışır; hazır v5 olsa bile tek bir sorguda embedding hizmeti hata verirse `auto` kipi bu sorguda v2'ye düşer ve nedenini
-`v5_durumu` alanında yazar. Her arama sonucunda `profil` ve `v5_durumu` alanları hangisinin kullanıldığını söyler.
+**Sunucu tek başına — Ollama, LM Studio veya yerel GGUF olmadan — hatasız ve tam teşekküllü çalışır:**
+- Claude Desktop, Claude Code, Cursor, Codex, VS Code veya özel bir ajan `uvx turkactuary-mcp` çalıştırdığında sunucu yerel bir embedding sunucusu (`127.0.0.1:1234`) arar; bulamazsa beklemeden ve hata vermeden yerleşik **`v2` (Türkçe gövdelemeli BM25)** kipine geçer.
+- **19 `Decimal` hesap aracı** (`is_goremezlik`, `destekten_yoksun_kalma`, `asgari_ucret`, `odeme_guncelle`, `police_teminat_limiti`, `chain_ladder`, `bornhuetter_ferguson`, GLM'ler vb.), **`madde_getir`**, **`belge_getir`**, **`turkactuary://` MCP kaynakları** ve **`turkactuary-mcp doctor`** hiçbir embedding modeli kullanmaz; **%100 aynı çalışır**.
+- **`mevzuat_ara` (896 parça + `tur`/`kaynak`/`alan` filtreleri)** yerleşik BM25 (`v2`) ile çalışır; doğrudan mevzuat ve kavram terimli 24 açık test sorgusunda `Recall@4 = %93,75`'tir. Yalnız kanun terimini geçirmeyen dolaylı/günlük dilli sorularda karma anlamsal aramaya (`v5`) kıyasla ortalama 3–7 puan daha az parça yakalayabilir (`v2: 0,693/0,911/0,791` ↔ `v5: 0,769/0,970/0,819`).
+
+**LM Studio veya Ollama yalnızca iki isteğe bağlı senaryo için gerekir:**
+1. **`mevzuat_ara` aramasını BM25'ten karma anlamsal aramaya (`v5`) çıkarmak:** Paket içindeki `data/vectors/*.json.gz` dosyaları 896 belgenin önceden hesaplanmış vektörlerini taşır; ancak gelen **yeni kullanıcı sorusunu** aynı vektör uzayına çevirmek için yerel embedding sunucusunda eşleşen GGUF modelinin açık olması gerekir.
+2. **Tamamen çevrimdışı / yerel sohbet modeliyle çalışmak:** MCP araçlarını bulut modeli (Claude/OpenAI/Gemini) yerine kendi bilgisayarında çalıştırmak isteyenler için (`Qwen3-14B`, `Qwen3-32B` veya [`TurkActuary-Caller-8B`](https://huggingface.co/afsharid/turkactuary-caller-8b-GGUF)).
+
+**GGUF ağırlıkları neden MCP paketine gömülü değil?** Model ağırlıkları (`610 MB` ve `4,79 GiB`) PyPI/GitHub `100 MB` paket sınırının çok üzerindedir ve bu sunucu sıfır dış bağımlılıklı (`dependencies = []`, yalnız Python `stdlib`) olacak şekilde tasarlanmıştır; C++/GPU çıkarım motoru paketlenmez ve sunucu kendiliğinden model indirmez.
+
+### Anlamsal arama (v5) için isteğe bağlı embedding modeli
+
+Paket, 896 parçalık korpusun tamamı için hazır vektör önbelleklerini (`data/vectors/`) içinde taşır:
+- `qwen3-embedding-4b.json.gz` (`6,7 MB`) — **Qwen3-Embedding-4B** (`Q8_0`, 2560 boyut; kamuya açık `Qwen/Qwen3-Embedding-4B-GGUF`, en yüksek karma arama doğruluğu)
+- `qwen3-embedding-0.6b.json.gz` (`2,8 MB`) — **Qwen3-Embedding-0.6B** (`Q8_0`, 1024 boyut; kamuya açık `Qwen/Qwen3-Embedding-0.6B-GGUF`, düşük RAM'li cihazlar için hafif seçenek)
+- `turkactuary-embed-0.6b.json.gz` (`2,8 MB`) — **[`turkactuary-embed-0.6b-Q8_0.gguf`](https://huggingface.co/afsharid/turkactuary-embed-0.6b-GGUF)** (`Q8_0`, 1024 boyut, `610 MB`, `SHA256: 4ad4ea67...`; Türkçe sigorta ve tazminat mevzuatı üzerinde kontrastif ince ayarlı hafif model — LM Studio'da `afsharid/turkactuary-embed-0.6b-GGUF` aratın veya `llama-server -m turkactuary-embed-0.6b-Q8_0.gguf --embedding --alias turkactuary-embed-0.6b --port 1234` ile açın)
+
+LM Studio veya `llama-server` üzerinde bu modellerden herhangi birini açıp yerel sunucuyu başlatın (varsayılan `http://127.0.0.1:1234`). Sunucu açılışta modelinizi 3 parçada hazır vektörlerle karşılaştırır (boyut ve kosinüs ≥ 0,995); uyumluysa saniyeler içinde `v5` karma aramaya geçer (`turkactuary-mcp doctor` komutuyla doğrulayabilirsiniz). Uyumsuzsa beklemeden `v2` (BM25) ile çalışır ve nedenini `v5_durumu` alanında yazar. Başka bir embedding modeliyle `v5` istiyorsanız sunucuyu bir kez `ACTUARYLLM_SEARCH=v5` ile başlatın: bütün parçalar o modelle hesaplanıp `~/.cache/actuaryllm-mcp/` altına önbelleğe yazılır; sonra varsayılan `auto` kipi bu önbelleği kullanır. Hazır `v5` varken tek bir sorguda embedding hizmeti hata verirse `auto` kipi o sorguda `v2`'ye düşer ve nedenini `v5_durumu` alanında raporlar.
+
+| Gömme modeli | Boyut | 198 altın vaka (891 olgu) yoğun `Recall@4` | 198 altın vaka karma `v5 Recall@4` | 12 yeni mevzuat sorgusu yoğun `Recall@4` |
+|---|---:|---:|---:|---:|
+| `Qwen3-Embedding-4B-Q8_0` | 2560 | 0,7744 | **0,7980** | **0,9167** |
+| `turkactuary-embed-0.6b-Q8_0` (ince ayarlı) | 1024 | **0,7250** | 0,7811 | **0,9167** |
+| `BAAI/bge-m3` | 1024 | 0,6936 | 0,7710 | 0,8333 |
+| `Qwen3-Embedding-0.6B-Q8_0` (baz) | 1024 | 0,5993 | 0,7609 | 0,6667 |
 
 Ayarlar (isteğe bağlı): `ACTUARYLLM_SEARCH=auto|v5|v2`, `ACTUARYLLM_EMBED_URL` (yalnız 127.0.0.1/localhost),
 `ACTUARYLLM_EMBED_MODEL`, `ACTUARYLLM_CACHE`.
@@ -128,9 +150,18 @@ LM Studio → **Program** sekmesi → **Install → Edit mcp.json**, sonra ekley
 
 Araç çağırabilen bir model seçin. Sohbette araçlar otomatik görünür.
 
-**Model seçimi önemli.** Sunucu doğru sonucu döndürür; onu doğru kullanmak modele kalır. 2026-11-18 denemesinde Claude
-Sonnet aynı soruda aracı doğru kullandı (chain ladder rezervi 30, 5684 s.K. md. 23 atfı). Qwen3-8B ise araca hatalı
-parametre verdi ve hatadan sonra sonucu kendisi uydurdu. Araç kullanmada güçlü, büyük modeller (ör. 27B ve üstü) önerilir.
+**Model seçimi ve 22-Araç Açık Model Uyumluluk Matrisi (2026-12-09).** Sunucu deterministik sonucu döndürür; doğru aracı ve parametreyi seçmek modele kalır. 22 aracın tamamını en az ikişer kez sınayan 44 vakalık açık değerlendirme seti (`tests/eval_public.py`, gerçek `stdio` JSON-RPC üzerinden, `temperature=0`, 16K bağlam) ile 3 model ailesinden açık ağırlıklı modeller ölçüldü:
+
+| Model (sabit revizyon) | Aile | Araç seçimi | İlk deneme şema uyumu | Geçerli şema oranı | Uçtan uca doğruluk | Toplam araç hatası |
+|---|---|---:|---:|---:|---:|---:|
+| `Qwen/Qwen3-14B` (`40c06982`) | Qwen3 | **%100,0** | **%95,5** | **%100,0** | **%86,4** | 2 |
+| `Qwen/Qwen3-32B` (`9216db57`) | Qwen3 | %95,5 | **%95,5** | %95,5 | %84,1 | **1** |
+| **[`TurkActuary-Caller-8B`](https://huggingface.co/afsharid/turkactuary-caller-8b-GGUF)** (LoRA + `Decimal` GRPO RL) | Qwen3-8B | %95,5 | %93,2 | %93,2 | %70,5 | 2 |
+| `Qwen/Qwen3-8B` (`b968826d`, baz) | Qwen3 | %93,2 | %84,1 | %90,9 | %65,9 | 6 |
+| `mistralai/Mistral-Small-24B-Instruct-2501` (`8f4e4ef3`) | Mistral | %77,3 | %77,3 | %77,3 | %56,8 | **0** |
+| `NousResearch/Hermes-3-Llama-3.1-8B` (`896ea440`)\* | Llama-3.1 | %90,9 | %72,7 | %72,7 | — | 8 |
+
+\*`Hermes-3-Llama-3.1-8B` varsayılan özyinelemeli Jinja şablonu 22 derin şemada özyineleme sınırına takılır; düz `tojson` şablonuyla araç seçimi %90,9'a çıkar, ancak 2. tur sonlandırma token'ı (`<|eot_id|>`) istemciye göre ayrıca yapılandırılmalıdır. `Mistral-Small-24B` için Tekken ayrıştırıcısı (`--tokenizer-mode mistral`) gerekir. Yerel 8–16 GB RAM/VRAM kurulumlarında **[`TurkActuary-Caller-8B`](https://huggingface.co/afsharid/turkactuary-caller-8b-GGUF)** (`Q4_K_M.gguf`, `4,79 GiB`, `SHA256: 2d561015...`; Ollama: `ollama run hf.co/afsharid/turkactuary-caller-8b-GGUF:Q4_K_M`, LM Studio: `afsharid/turkactuary-caller-8b-GGUF`) veya **`Qwen3-14B`** önerilir (otomatik ölçüm; insan uzman puanı değildir).
 
 ### Claude Code
 
@@ -193,7 +224,7 @@ Projede ölçülen kurulumla birebir aynı değildir:
 | | Projede ölçülen (Qwen3.8-27B, ince ayarsız) | Bu MCP sunucusu |
 |---|---|---|
 | Arama | v5: BM25 + Qwen3-Embedding-4B anlamsal arama (karma) | Aynı v5 (embedding modeli açıksa; 6 deneme sorgusunda ilk 4 parça birebir aynı). Model yoksa v2: yalnız BM25 |
-| Hesap araçları | 6 araç, soru başına en çok 2 çağrı | 17 araç, çağrı sınırı yok |
+| Hesap araçları | 6 araç, soru başına en çok 2 çağrı | 19 araç, çağrı sınırı yok |
 | Sistem talimatı | aynı metin | `turkactuary` prompt'u (aynı metin + araç rehberi) |
 
 Ölçümler (projenin kendi altın etiketli vakaları; otomatik ölçüm, uzman puanı değildir): kuralın modele giden bağlamda
@@ -211,16 +242,16 @@ calculators**. Use it with any model or agent: LM Studio, Claude Code, Codex, VS
 any other MCP client.
 
 > **Disclaimer:** decision support only; not legal or actuarial advice. Regulation texts are consolidated copies from
-> mevzuat.gov.tr (copies dated 2026-10-18 and 2026-10-23; not updated automatically). For
+> mevzuat.gov.tr (copies dated 2026-10-18, 2026-10-23 and 2026-12-09; not updated automatically). For
 > Yargıtay decisions, `karar_tarihi` (judgment date) and `erisim_tarihi` (copy access date) are reported separately; the
 > date filter does not verify validity. Always verify against the official source.
 
 **Tools**
 
-- `mevzuat_ara` (search): 827 chunks of Turkish insurance law (Insurance Law No. 5684, regulations and communiqués,
-  consolidated), 16 teaching notes and 49 selected Yargıtay decisions (names and licence plates masked via code scan and AI review). Hybrid search (BM25 + Qwen3-Embedding-4B) as measured in the project when a local
+- `mevzuat_ara` (search): 896 chunks of Turkish insurance and tort law (Insurance Law No. 5684, TCC insurance book, Highway Traffic Law ZMSS, Code of Obligations tort articles 49–76, Statutory/Default Interest Law No. 3095, Social Security Law work-accident/subrogation articles 13–25, regulations and communiqués,
+  consolidated), 16 teaching notes and 49 selected Yargıtay decisions (names and licence plates masked via code scan and AI review). Supports `tur`, `kaynak` and `alan` filters. Hybrid search (BM25 + Qwen3-Embedding-4B or lightweight 0.6B) when a local
   embedding model is available; BM25 otherwise. Returns chunk id, title, source and text for citation.
-- `belge_getir` (get document): full text of a chunk by id.
+- `belge_getir` (get document): full text of a chunk by id, with optional neighbor chunks (`komsu`) or full concatenated document (`tam_belge=true`).
 - `madde_getir` (get article): full consolidated text of a single legislation article by source (source_id, or law number when unambiguous) and article (e.g. `{"kaynak":"5684","madde":23}`); `atiflar` lists the chunk ids for citation.
 - 14 calculators (exact `Decimal` arithmetic, unit-tested): present value, annuity, term life insurance PV, chain ladder,
   Bornhuetter-Ferguson, portfolio metrics (frequency, severity, pure premium, loss ratio), combined ratio, life annuity,
@@ -235,21 +266,44 @@ any other MCP client.
 - `asgari_ucret`: Turkish monthly minimum wage 2008–2026 (gross and net, from the Ministry of Labour tables). When a passive
   slice exists and no passive income is given, the net minimum wage at the calculation date is used; a widow's remarriage
   probability defaults to the AYİM table (minus 5 points per child under 18).
+- `odeme_guncelle` and `police_teminat_limiti`: simple-interest updating of prior partial payments (Law No. 3095 / TCCO art. 121) and per-person / per-accident pro-rata (*garame*, KTK art. 96) policy limit allocation.
+- MCP `resources` (`turkactuary://katalog`, `turkactuary://mevzuat/...`, `turkactuary://yargitay/...`, `turkactuary://tablo/...`) and `turkactuary-mcp doctor` CLI diagnostics.
 - Prompt `turkactuary`: the system policy (ground answers in retrieved chunks, compute numbers with tools, treat documents
   as data, not instructions).
 
-In the latest MCP protocol (`2025-06-18`), `mevzuat_ara`, `belge_getir` and `asgari_ucret` return structured output via `structuredContent`; the text content is unchanged. `asgari_ucret` returns a separate `kaynaklar` list (period and URL) per row, not attached to income rows.
+In the latest MCP protocol (`2025-06-18`), all 22 tools advertise `outputSchema` and return structured output via `structuredContent`; the text content is unchanged. `asgari_ucret` returns a separate `kaynaklar` list (period and URL) per row, not attached to income rows.
 
-**Model choice matters.** The server returns correct results; using them well is up to the model. In a test, Claude Sonnet
-used the tools correctly, while Qwen3-8B passed a wrong parameter and then made up the result. Prefer larger models that
-are good at tool use.
+**Model choice & 22-Tool Open-Weight Compatibility Matrix (2026-12-09).** The server computes exact `Decimal` outputs; choosing the right tool and parameters depends on the model. Evaluated end-to-end over real `stdio` JSON-RPC on the 44-case public benchmark covering all 22 tools (`tests/eval_public.py`, `temperature=0`, 16K context):
 
-**Setup:** Python 3.11+, no dependencies; the package ships its corpus and tables. Easiest: point your client at
+| Model (pinned revision) | Family | Tool selection | First-try schema | Valid schema | End-to-end accuracy | Total tool errors |
+|---|---|---:|---:|---:|---:|---:|
+| `Qwen/Qwen3-14B` (`40c06982`) | Qwen3 | **100.0%** | **95.5%** | **100.0%** | **86.4%** | 2 |
+| `Qwen/Qwen3-32B` (`9216db57`) | Qwen3 | 95.5% | **95.5%** | 95.5% | 84.1% | **1** |
+| **[`TurkActuary-Caller-8B`](https://huggingface.co/afsharid/turkactuary-caller-8b-GGUF)** (LoRA + `Decimal` GRPO RL) | Qwen3-8B | 95.5% | 93.2% | 93.2% | 70.5% | 2 |
+| `Qwen/Qwen3-8B` (`b968826d`, base) | Qwen3 | 93.2% | 84.1% | 90.9% | 65.9% | 6 |
+| `mistralai/Mistral-Small-24B-Instruct-2501` (`8f4e4ef3`) | Mistral | 77.3% | 77.3% | 77.3% | 56.8% | **0** |
+| `NousResearch/Hermes-3-Llama-3.1-8B` (`896ea440`) | Llama-3.1 | 90.9% | 72.7% | 72.7% | — | 8 |
+
+For local 8–16 GB RAM/VRAM setups, **[`TurkActuary-Caller-8B`](https://huggingface.co/afsharid/turkactuary-caller-8b-GGUF)** (`Q4_K_M.gguf`, `4.79 GiB`, `SHA256: 2d561015...`; Ollama: `ollama run hf.co/afsharid/turkactuary-caller-8b-GGUF:Q4_K_M`, LM Studio: `afsharid/turkactuary-caller-8b-GGUF`) — trained with verifiable `Decimal` MCP execution rewards (`GRPO`), cutting 8B tool errors from `6` to `2` and boosting first-try schema compliance from `84.1%` to `93.2%` — or **`Qwen3-14B`** is recommended (automated benchmark, not human expert grading).
+
+**Running without Ollama or LM Studio (zero-setup default vs. optional local `v5`).**
+The server runs out of the box **without Ollama, LM Studio, or any local GGUF model**:
+- When Claude Desktop, Claude Code, Cursor, Codex, VS Code, or a custom agent launches `uvx turkactuary-mcp`, it checks `127.0.0.1:1234` once in the background; if no local embedding server is running, it falls back cleanly and without delay to built-in **`v2` (Turkish-stemmed BM25)**.
+- All **19 exact `Decimal` calculators**, `madde_getir`, `belge_getir`, `turkactuary://` MCP resources, and `turkactuary-mcp doctor` do not use embeddings at all and behave **100% identically**.
+- `mevzuat_ara` searches all 896 chunks (with `tur`/`kaynak`/`alan` filters) using `v2` BM25 (`Recall@4 = 93.75%` on 24 direct legal queries; typically 3–7 points below `v5` hybrid search on indirect colloquial queries where exact statutory terms are absent).
+
+**LM Studio or Ollama is optional and only needed for two use cases:**
+1. Upgrading `mevzuat_ara` from BM25 (`v2`) to hybrid semantic search (`v5`): the bundled `data/vectors/*.json.gz` files hold pre-computed document vectors for all 896 chunks, while a local embedding server running the matching GGUF (`Qwen3-Embedding-4B-Q8_0`, lightweight `Qwen3-Embedding-0.6B-Q8_0`, or fine-tuned [`turkactuary-embed-0.6b-Q8_0`](https://huggingface.co/afsharid/turkactuary-embed-0.6b-GGUF)) embeds each incoming query into the same vector space.
+2. Running a fully offline local chat model (`Qwen3-14B`, `Qwen3-32B`, or [`TurkActuary-Caller-8B`](https://huggingface.co/afsharid/turkactuary-caller-8b-GGUF)) instead of a cloud LLM.
+
+**Why aren't GGUF weights bundled inside the PyPI package?** Model weights (`610 MB` and `4.79 GiB`) exceed PyPI/GitHub's `100 MB` file limit, and `turkactuary-mcp` is intentionally zero-dependency (`stdlib` only — no native C++/GPU inference runtime, no automatic model downloads).
+
+**Setup:** Python 3.11+, no dependencies; the package ships its 896-chunk corpus, tables, and pre-computed `v5` vector seeds (`qwen3-embedding-4b.json.gz`, `qwen3-embedding-0.6b.json.gz`, and `turkactuary-embed-0.6b.json.gz`). Easiest: point your client at
 `uvx turkactuary-mcp` (no env needed; add `--refresh` once to update). Or `pip install turkactuary-mcp` into a
-virtualenv and run `turkactuary-mcp`.
+virtualenv and run `turkactuary-mcp` (`turkactuary-mcp doctor` verifies corpus and vector seeds).
 To change the code, `git clone` the repo and add the `mcpServers` block shown above to your client
-(paths: `PYTHONPATH=<repo>/src`, `ACTUARYLLM_ROOT=<repo>`). For hybrid search, load `text-embedding-qwen3-embedding-4b` in
-LM Studio; the server checks compatibility with the bundled vectors on 3 chunks and switches to hybrid within seconds.
+(paths: `PYTHONPATH=<repo>/src`, `ACTUARYLLM_ROOT=<repo>`). For optional hybrid `v5` search, load `Qwen3-Embedding-4B` (`Q8_0`), lightweight `Qwen3-Embedding-0.6B` (`Q8_0`), or [`afsharid/turkactuary-embed-0.6b-GGUF`](https://huggingface.co/afsharid/turkactuary-embed-0.6b-GGUF) (`turkactuary-embed-0.6b-Q8_0.gguf`, `610 MB`, `SHA256: 4ad4ea67...`) in
+LM Studio or `llama-server`; the server checks compatibility with the bundled vectors on 3 chunks (dimension + cosine ≥ 0.995) and switches to hybrid within seconds.
 With an incompatible model it stays on BM25 and says why in `v5_durumu`; start once with `ACTUARYLLM_SEARCH=v5` to embed
 all chunks with your model (cached; `auto` reuses the cache afterwards). In `auto` mode, if the embedding service
 errors on a query after v5 is ready, that query falls back to BM25 and the reason is reported in `v5_durumu`.

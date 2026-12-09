@@ -8,7 +8,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from actuaryllm.storage import InputError, http_url  # noqa: E402
-from actuaryllm_mcp.tazminat import bakiye_omur, destekten_yoksun_kalma, is_goremezlik  # noqa: E402
+from actuaryllm_mcp.tazminat import (  # noqa: E402
+    bakiye_omur, destekten_yoksun_kalma, is_goremezlik, odeme_guncelle, police_teminat_limiti,
+)
 
 D = Decimal
 
@@ -644,6 +646,100 @@ class ApprovedBoundaryTest(unittest.TestCase):
                           hesap_tarihi="9986-01-01", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
                           pasif_aylik_net="1000", aktif_donem_sonu_yasi=60, bakiye_omur_yil="2",
                           gelir_donemleri=[dict(baslangic="9985-01-01", bitis="9986-01-01", aylik_net="2000")])
+
+
+class OdemeGuncelleTest(unittest.TestCase):
+    def test_single_and_piecewise_rates_and_compensation_chaining(self):
+        # 2024-01-01 -> 2024-06-01 (152 gün @ %9) + 2024-06-01 -> 2025-01-01 (214 gün @ %24), toplam 366 gün (2024 artık yıl)
+        periods = [
+            {"baslangic": "2020-01-01", "bitis": "2024-06-01", "yillik_faiz_orani": "0.09"},
+            {"baslangic": "2024-06-01", "bitis": "2026-01-01", "yillik_faiz_orani": "0.24"},
+        ]
+        r = odeme_guncelle(
+            hesap_tarihi="2025-01-01",
+            odemeler=[
+                {"etiket": "es", "odeme_tarihi": "2024-01-01", "tutar": "100000", "oran_donemleri": periods},
+                {"etiket": "cocuk1", "odeme_tarihi": "2024-07-04", "tutar": "50000", "yillik_faiz_orani": "0.24"},
+            ],
+        )
+        expected_es_int = (D("100000") * (D("0.09") * 152 + D("0.24") * 214) / 365).quantize(D("0.01"))
+        expected_kid_int = (D("50000") * D("0.24") * 181 / 365).quantize(D("0.01"))
+        self.assertEqual(r["odemeler"][0]["faiz"], str(expected_es_int))
+        self.assertEqual(r["odemeler"][1]["faiz"], str(expected_kid_int))
+        self.assertEqual(r["toplam_anapara"], "150000.00")
+        self.assertEqual(r["toplam_faiz"], str(expected_es_int + expected_kid_int))
+        self.assertEqual(r["etiket_toplamlari"]["es"], str(D("100000.00") + expected_es_int))
+        # Çıktı doğrudan destekten_yoksun_kalma.onceki_odemeler_guncel alanına beslenebilir.
+        sup = destekten_yoksun_kalma(
+            destek_cinsiyet="erkek", destek_dogum_tarihi="1990-01-01", olum_tarihi="2024-01-01",
+            hesap_tarihi="2025-01-01", son_aylik_net="40000", pasif_donem_destegi=False,
+            gelir_donemleri=[{"baslangic": "2024-01-01", "bitis": "2025-01-01", "aylik_net": "40000"}],
+            hak_sahipleri=[
+                {"etiket": "es", "tip": "es", "cinsiyet": "kadin", "dogum_tarihi": "1992-01-01"},
+                {"etiket": "cocuk1", "tip": "cocuk", "cinsiyet": "erkek", "dogum_tarihi": "2018-01-01"},
+            ],
+            onceki_odemeler_guncel=r["etiket_toplamlari"],
+        )
+        self.assertIn("toplam_tazminat", sup)
+
+    def test_invalid_odeme_guncelle_inputs_rejected(self):
+        base = {"hesap_tarihi": "2025-01-01"}
+        for bad in (
+            {**base, "odemeler": []},
+            {**base, "yillik_gun": 362, "odemeler": [{"odeme_tarihi": "2024-01-01", "tutar": "100", "yillik_faiz_orani": "0.1"}]},
+            {**base, "odemeler": [{"odeme_tarihi": "2025-01-02", "tutar": "100", "yillik_faiz_orani": "0.1"}]},
+            {**base, "odemeler": [{"odeme_tarihi": "2024-01-01", "tutar": "0", "yillik_faiz_orani": "0.1"}]},
+            {**base, "odemeler": [{"odeme_tarihi": "2024-01-01", "tutar": "100"}]},  # ne oran ne dönem
+            {**base, "odemeler": [{"odeme_tarihi": "2024-01-01", "tutar": "100", "yillik_faiz_orani": "0.1",
+                                   "oran_donemleri": [{"baslangic": "2024-01-01", "bitis": "2025-01-01", "yillik_faiz_orani": "0.1"}]}]},
+            {**base, "odemeler": [{"odeme_tarihi": "2024-01-01", "tutar": "100",
+                                   "oran_donemleri": [{"baslangic": "2024-02-01", "bitis": "2025-01-01", "yillik_faiz_orani": "0.1"}]}]},
+        ):
+            with self.assertRaises(InputError):
+                odeme_guncelle(**bad)
+
+
+class PoliceTeminatLimitiTest(unittest.TestCase):
+    def test_per_person_cap_and_exact_cent_garame_allocation(self):
+        # 3 eşit hak sahibi, kalan kaza limiti 100.00 TL → 33.34 + 33.33 + 33.33 = 100.00 (kuruş farkı yok)
+        r = police_teminat_limiti(
+            talepler=[
+                {"etiket": "es", "tutar": "100"},
+                {"etiket": "cocuk1", "tutar": "100"},
+                {"etiket": "cocuk2", "tutar": "100"},
+            ],
+            kisi_basi_limit="80",
+            kaza_basi_limit="120",
+            onceki_limit_kullanim="20",
+        )
+        self.assertTrue(r["garame_uygulandi"])
+        self.assertEqual(r["kalan_kaza_limiti"], "100.00")
+        self.assertEqual(r["toplam_sigortaci_odemesi"], "100.00")
+        self.assertEqual(r["toplam_asan_bakiye"], "200.00")
+        pays = [D(h["sigortaci_odemesi"]) for h in r["hak_sahipleri"]]
+        self.assertEqual(sum(pays), D("100.00"))
+        self.assertEqual(sorted(pays), [D("33.33"), D("33.33"), D("33.34")])
+
+    def test_no_garame_when_within_aggregate_and_deductible_applied(self):
+        r = police_teminat_limiti(
+            talepler=[{"etiket": "zarar_goren", "tutar": "250000"}],
+            kisi_basi_limit="500000",
+            muafiyet="10000",
+        )
+        self.assertFalse(r["garame_uygulandi"])
+        self.assertIsNone(r["kalan_kaza_limiti"])
+        self.assertEqual(r["toplam_sigortaci_odemesi"], "240000.00")
+        self.assertEqual(r["toplam_asan_bakiye"], "10000.00")
+
+    def test_invalid_limit_inputs_rejected(self):
+        for bad in (
+            {"talepler": []},
+            {"talepler": [{"etiket": "a", "tutar": "100"}]},  # limit yok
+            {"talepler": [{"etiket": "a", "tutar": "100"}, {"etiket": "a", "tutar": "50"}], "kisi_basi_limit": "100"},
+            {"talepler": [{"etiket": "a", "tutar": "100"}], "kisi_basi_limit": "100", "onceki_limit_kullanim": "10"},
+        ):
+            with self.assertRaises(InputError):
+                police_teminat_limiti(**bad)
 
 
 if __name__ == "__main__":

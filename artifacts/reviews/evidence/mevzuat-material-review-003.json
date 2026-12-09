@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "report_kind": "material_review_decision",
+  "recorded_at": "2026-12-09T09:02:53Z",
+  "reviewer": {
+    "handle": "yz:gemini-4-carbon",
+    "kind": "YZ incelemesi (insan uzman değil)",
+    "roles": "AGENTS.md 'YZ rolleri'"
+  },
+  "owner_authorization": {
+    "path": "artifacts/reviews/evidence/mevzuat-permission-003.json",
+    "sha256": "08ebe2141b8facc73ef7d37d0b3a1896f475d65498053896faef72b593c95079"
+  },
+  "scope": "mevzuat.gov.tr konsolide metninin 2026-12-09 erişimli kopyası; RAG/eğitim/yayın (MCP ek korpusu data/mcp_corpus/); kişisel veri yok. YZ incelemesi (insan uzman değil); hukuki yorum veya yürürlük garantisi değildir.",
+  "documents": [
+    {
+      "source_id": "mevzuat_6098_haksiz_fiil",
+      "manifest": "data/ingestion/mevzuat/mevzuat_6098_haksiz_fiil.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_6098_haksiz_fiil.txt",
+      "input_sha256": "31ecd3c290fb3d726b7e18b7749dac5c25781b03b46a21def2878c2c194c50b8"
+    },
+    {
+      "source_id": "mevzuat_3095_consolidated",
+      "manifest": "data/ingestion/mevzuat/mevzuat_3095_consolidated.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_3095_consolidated.txt",
+      "input_sha256": "c0f14f12fdf56d9a8eac8f941e243b8c492c93d8a4e6a364feca873d20a33028"
+    },
+    {
+      "source_id": "mevzuat_5510_is_kazasi_rucu",
+      "manifest": "data/ingestion/mevzuat/mevzuat_5510_is_kazasi_rucu.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_5510_is_kazasi_rucu.txt",
+      "input_sha256": "e3408ed7f9651b2af8d0be8524c1e13b60c9461ed41def1f43106d8ea9ed616a"
+    },
+    {
+      "source_id": "mevzuat_reg_11467",
+      "manifest": "data/ingestion/mevzuat/mevzuat_reg_11467.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_reg_11467.txt",
+      "input_sha256": "a633d99f5692712ce0f7d1a66fd60162be7b0551c7c55de649299630c90661d2"
+    },
+    {
+      "source_id": "mevzuat_reg_12219",
+      "manifest": "data/ingestion/mevzuat/mevzuat_reg_12219.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_reg_12219.txt",
+      "input_sha256": "2c1655caa9fad3e79ead4c14492ead33637f278a4392452863df70978b920f89"
+    },
+    {
+      "source_id": "mevzuat_reg_11444",
+      "manifest": "data/ingestion/mevzuat/mevzuat_reg_11444.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_reg_11444.txt",
+      "input_sha256": "56b8e5551e2e5e7825f7eedeb07532b8022f84005412003c14f4bcc3c23b37be"
+    }
+  ],
+  "download_evidence": {
+    "path": "artifacts/reviews/evidence/mevzuat-download-003.json",
+    "sha256": "4bbad5c2e5522c989822f8f3bbdc174d3d164921b5ec68f4c56492509c284cca"
+  },
+  "privacy_pattern_scan": {
+    "files": 6,
+    "with_hits": 0
+  },
+  "decision": "approved",
+  "no_personal_data": true
+}

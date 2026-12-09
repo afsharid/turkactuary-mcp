@@ -48,8 +48,9 @@ class McpServerTest(unittest.TestCase):
         self.assertEqual(r[1]["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual(len(r), 6)  # bildirime cevap yok
         names = {t["name"] for t in r[2]["result"]["tools"]}
-        self.assertTrue({"mevzuat_ara", "belge_getir", "madde_getir", "chain_ladder", "bornhuetter_ferguson", "poisson_glm"} <= names)
-        self.assertEqual(len(names), 20)
+        self.assertTrue({"mevzuat_ara", "belge_getir", "madde_getir", "chain_ladder", "bornhuetter_ferguson", "poisson_glm",
+                         "odeme_guncelle", "police_teminat_limiti"} <= names)
+        self.assertEqual(len(names), 22)
         hits = json.loads(r[3]["result"]["content"][0]["text"])["parcalar"]
         self.assertEqual(len(hits), 3)
         self.assertTrue(all(h["id"] and h["excerpt"] for h in hits))
@@ -264,7 +265,7 @@ class SurfaceTest(unittest.TestCase):
     def test_all_tools_are_annotated_read_only(self):
         r = session({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         tools = r[1]["result"]["tools"]
-        self.assertEqual(len(tools), 20)
+        self.assertEqual(len(tools), 22)
         for t in tools:
             self.assertEqual(t["annotations"], {"readOnlyHint": True, "destructiveHint": False,
                                                 "idempotentHint": True, "openWorldHint": False}, t["name"])
@@ -829,14 +830,15 @@ class DateProvenanceTest(unittest.TestCase):
     """P0C: tarih kapsamı, kaynak türü ve karar/erişim tarihi ayrımı; Document.evidence MCP anahtarı kazanmaz."""
 
     def test_fixed_date_queries_scope_counts_and_warnings(self):
-        # Tek stdio oturumunda üç sabit tarih sorgusu; 0/338/608 sayıları, tarih listesi, yururluk_dogrulandi.
+        # Tek stdio oturumunda dört sabit tarih sorgusu; 0/338/608/677 sayıları, tarih listesi, yururluk_dogrulandi.
+        dates = ["2025-12-31", "2026-10-18", "2026-10-23", "2026-12-09"]
         calls = []
-        for i, d in enumerate(["2025-12-31", "2026-10-18", "2026-10-23"], start=1):
+        for i, d in enumerate(dates, start=1):
             calls.append({"jsonrpc": "2.0", "id": i, "method": "tools/call",
                           "params": {"name": "mevzuat_ara",
                                      "arguments": {"sorgu": "zorunlu deprem sigortası", "adet": 2, "tarih": d}}})
         r = session(*calls)
-        expected_counts = {1: 0, 2: 338, 3: 608}
+        expected_counts = {1: 0, 2: 338, 3: 608, 4: 677}
         for i, count in expected_counts.items():
             scope = r[i]["result"]["content"][0]["text"]
             obj = json.loads(scope)
@@ -844,11 +846,11 @@ class DateProvenanceTest(unittest.TestCase):
             tk = obj["tarih_kapsami"]
             self.assertEqual(tk["mevzuat_uygun_parca_sayisi"], count,
                              f"id {i}: beklenen {count}, var {tk['mevzuat_uygun_parca_sayisi']}")
-            self.assertEqual(tk["mevzuat_toplam_parca_sayisi"], 608, f"id {i}: toplam 608 olmalı")
+            self.assertEqual(tk["mevzuat_toplam_parca_sayisi"], 677, f"id {i}: toplam 677 olmalı")
             self.assertFalse(tk["yururluk_dogrulandi"], f"id {i}: yururluk_dogrulandi False olmalı")
-            self.assertEqual(tk["mevzuat_kopya_tarihleri"], ["2026-10-18", "2026-10-23"],
+            self.assertEqual(tk["mevzuat_kopya_tarihleri"], ["2026-10-18", "2026-10-23", "2026-12-09"],
                              f"id {i}: kopya tarihleri yanlış: {tk['mevzuat_kopya_tarihleri']}")
-            self.assertEqual(tk["istenen_tarih"], ["2025-12-31", "2026-10-18", "2026-10-23"][i - 1])
+            self.assertEqual(tk["istenen_tarih"], dates[i - 1])
             note = obj["not"]
             if count == 0:
                 self.assertIn("Bu tarih kesiminde mevzuat kopyası yok.", note, f"id {i}: sıfır uyarısı yok")
@@ -958,13 +960,17 @@ class StructuredOutputTest(unittest.TestCase):
         t = schema["type"]
         if t == "object":
             self.assertIsInstance(value, dict)
-            for k in schema.get("required", []):
-                self.assertIn(k, value)
-            for k in value:
-                self.assertIn(k, schema["properties"])
-            for k, sub in schema["properties"].items():
-                if k in value:
-                    self._validate(sub, value[k])
+            if "properties" in schema:
+                for k in schema.get("required", []):
+                    self.assertIn(k, value)
+                for k in value:
+                    self.assertIn(k, schema["properties"])
+                for k, sub in schema["properties"].items():
+                    if k in value:
+                        self._validate(sub, value[k])
+            elif isinstance(schema.get("additionalProperties"), dict):
+                for v in value.values():
+                    self._validate(schema["additionalProperties"], v)
         elif t == "array":
             self.assertIsInstance(value, list)
             for item in value:
@@ -987,7 +993,8 @@ class StructuredOutputTest(unittest.TestCase):
             self.fail(f"unknown schema kind: {t!r}")
 
     def test_structured_content_latest_only(self):
-        # Latest protocol: 3 tools advertise outputSchema; structuredContent on success.
+        # Latest protocol: 22 tools advertise outputSchema; structuredContent on success.
+        from actuaryllm.storage import read_jsonl
         r = session(
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
@@ -999,11 +1006,32 @@ class StructuredOutputTest(unittest.TestCase):
         )
         tools = r[2]["result"]["tools"]
         schemas = {t["name"]: t["outputSchema"] for t in tools if "outputSchema" in t}
-        self.assertEqual(set(schemas), {"mevzuat_ara", "belge_getir", "asgari_ucret"})
+        self.assertEqual(len(schemas), 22)
+        self.assertEqual(set(schemas), {t["name"] for t in tools})
         for i, name in ((3, "mevzuat_ara"), (4, "belge_getir"), (5, "asgari_ucret")):
             sc = r[i]["result"]["structuredContent"]
             self.assertEqual(sc, json.loads(r[i]["result"]["content"][0]["text"]))
             self._validate(schemas[name], sc)
+        # 22 aracın tamamını örnek geçerli çağrılarla doğrula
+        seen_tools = set()
+        eval_calls = []
+        for case in read_jsonl(ROOT / "tests/fixtures/mcp_public_eval.jsonl"):
+            for g in case["golden_calls"]:
+                if g["name"] not in seen_tools:
+                    seen_tools.add(g["name"])
+                    eval_calls.append({"jsonrpc": "2.0", "id": 100 + len(eval_calls), "method": "tools/call",
+                                       "params": {"name": g["name"], "arguments": g["arguments"]}})
+        self.assertEqual(len(seen_tools), 22)
+        r_all = session(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            *eval_calls,
+        )
+        for call_msg in eval_calls:
+            cid = call_msg["id"]
+            tname = call_msg["params"]["name"]
+            self.assertFalse(r_all[cid]["result"].get("isError"), f"{tname}: {r_all[cid]}")
+            sc_item = r_all[cid]["result"]["structuredContent"]
+            self._validate(schemas[tname], sc_item)
         # asgari_ucret: kaynaklar exactly two, clipped intervals, not attached to income rows.
         sc5 = r[5]["result"]["structuredContent"]
         self.assertEqual(len(sc5["kaynaklar"]), 2)
@@ -1099,6 +1127,94 @@ class InstalledArtifactTest(unittest.TestCase):
                 self.assertTrue(doc["excerpt"])
                 sup_res = json.loads(results[5]["result"]["content"][0]["text"])
                 self.assertIn("toplam_tazminat", sup_res)
+
+
+class V020FeaturesTest(unittest.TestCase):
+    def test_search_filters_neighbor_chunks_and_full_document(self):
+        r = session(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "mevzuat_ara", "arguments": {
+                "sorgu": "destekten yoksun kalma tazminat", "tur": "karar", "adet": 3}}},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "mevzuat_ara", "arguments": {
+                "sorgu": "ölüm ve bedensel zarar", "kaynak": "6098", "adet": 3}}},
+            {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "belge_getir", "arguments": {
+                "kimlik": "mevzuat-5684_consolidated:25", "komsu": 1}}},
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "belge_getir", "arguments": {
+                "kimlik": "mevzuat-3095_consolidated", "tam_belge": True}}},
+            {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "mevzuat_ara", "arguments": {
+                "sorgu": "sigorta", "kaynak": "olmayan_kaynak_999"}}},
+        )
+        court_hits = r[2]["result"]["structuredContent"]["parcalar"]
+        self.assertTrue(court_hits and all(h["source_type"] == "official_court_decisions" for h in court_hits))
+        tbk_hits = r[3]["result"]["structuredContent"]["parcalar"]
+        self.assertTrue(tbk_hits and all(h["source_id"] == "mevzuat_6098_haksiz_fiil" for h in tbk_hits))
+        neigh = r[4]["result"]["structuredContent"]["komsular"]
+        self.assertEqual([n["id"] for n in neigh], ["mevzuat-5684_consolidated:24", "mevzuat-5684_consolidated:26"])
+        full = r[5]["result"]["structuredContent"]
+        self.assertEqual(full["parca_sayisi"], 3)
+        self.assertEqual(len(full["atiflar"]), 3)
+        self.assertTrue(r[6]["result"]["isError"])
+
+    def test_mcp_resources_and_cli_doctor(self):
+        r = session(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            {"jsonrpc": "2.0", "id": 2, "method": "resources/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "resources/templates/list"},
+            {"jsonrpc": "2.0", "id": 4, "method": "resources/read", "params": {"uri": "turkactuary://katalog"}},
+            {"jsonrpc": "2.0", "id": 5, "method": "resources/read", "params": {"uri": "turkactuary://mevzuat/3095"}},
+            {"jsonrpc": "2.0", "id": 6, "method": "resources/read", "params": {"uri": "turkactuary://yargitay/1229028600"}},
+            {"jsonrpc": "2.0", "id": 7, "method": "resources/read", "params": {"uri": "turkactuary://tablo/trh2010_bakiye_omur"}},
+            {"jsonrpc": "2.0", "id": 8, "method": "resources/read", "params": {"uri": "turkactuary://olmayan"}},
+        )
+        self.assertIn("resources", r[1]["result"]["capabilities"])
+        uris = {x["uri"] for x in r[2]["result"]["resources"]}
+        self.assertIn("turkactuary://katalog", uris)
+        self.assertIn("turkactuary://mevzuat/mevzuat_6098_haksiz_fiil", uris)
+        templates = {x["uriTemplate"] for x in r[3]["result"]["resourceTemplates"]}
+        self.assertIn("turkactuary://yargitay/{karar_id}", templates)
+        katalog = json.loads(r[4]["result"]["contents"][0]["text"])
+        self.assertEqual(katalog["toplam_parca"], 896)
+        self.assertIn("MADDE 1", r[5]["result"]["contents"][0]["text"].upper())
+        self.assertIn("Yargıtay", r[6]["result"]["contents"][0]["text"])
+        self.assertIn("erkek", json.loads(r[7]["result"]["contents"][0]["text"]))
+        self.assertEqual(r[8]["error"]["code"], -32602)
+
+        env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "ACTUARYLLM_SEARCH": "v2"}
+        ver = subprocess.run([sys.executable, "-m", "actuaryllm_mcp", "--version"], capture_output=True, text=True, env=env, cwd=ROOT)
+        self.assertEqual(ver.returncode, 0)
+        self.assertIn("turkactuary-mcp 0.2.0", ver.stdout)
+        doc = subprocess.run([sys.executable, "-m", "actuaryllm_mcp", "doctor", "--json"], capture_output=True, text=True, env=env, cwd=ROOT)
+        self.assertEqual(doc.returncode, 0)
+        rep = json.loads(doc.stdout)
+        self.assertEqual(rep["arac_sayisi"], 22)
+        self.assertEqual(rep["korpus_parca"]["toplam"], 896)
+
+    def test_multi_seed_auto_selects_matching_dimension_and_model(self):
+        import gzip
+        from actuaryllm.dense import document_text, text_key
+        from actuaryllm_mcp.server import Server
+
+        s = Server(ROOT)
+        docs = s.index.corpus.documents
+        with tempfile.TemporaryDirectory() as tmp:
+            troot = Path(tmp)
+            (troot / "data/vectors").mkdir(parents=True)
+            # 4B: 4 boyutlu, 0.6B: 2 boyutlu
+            vec4 = {text_key(document_text(d), "m4b"): [1.0, 0.0, 0.0, 0.0] for d in docs}
+            vec06 = {text_key(document_text(d), "m06b"): [0.0, 1.0] for d in docs}
+            (troot / "data/vectors/qwen3-embedding-4b.json.gz").write_bytes(
+                gzip.compress(json.dumps({"model": "m4b", "vectors": vec4}).encode()))
+            (troot / "data/vectors/qwen3-embedding-0.6b.json.gz").write_bytes(
+                gzip.compress(json.dumps({"model": "m06b", "vectors": vec06}).encode()))
+            s.root = troot
+
+            class SmallClient:
+                def embed(self, texts):
+                    return [[0.0, 1.0] for _ in texts]
+
+            matched, note = s._seed(SmallClient(), docs, "local-06b")
+            self.assertEqual(len(matched), len(docs))
+            self.assertIn("m06b", note)
 
 
 if __name__ == "__main__":

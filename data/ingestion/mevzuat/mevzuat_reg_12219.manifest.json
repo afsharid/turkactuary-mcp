@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "document_id": "mevzuat-reg_12219",
+  "source_id": "mevzuat_reg_12219",
+  "title": "Sigorta Eksperleri Yönetmeliği",
+  "domain": "regulation_reporting",
+  "kind": "official",
+  "input_path": "data/official/mevzuat/mevzuat_reg_12219.txt",
+  "input_sha256": "2c1655caa9fad3e79ead4c14492ead33637f278a4392452863df70978b920f89",
+  "version": "mevzuat.gov.tr konsolide metin, erişim 2026-12-09 (sha256 2c1655caa9fad3e7)",
+  "effective_from": "2026-12-09",
+  "effective_until": null,
+  "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=12219&MevzuatTur=7&MevzuatTertip=5",
+  "chunk_chars": 2000,
+  "provenance_note": {
+    "accessed_at": "2026-12-09T09:02:53Z",
+    "official_status": "konsolide metnin resmî niteliği doğrulanmadı",
+    "rg_first_publication": "22.06.2008 / 26914",
+    "mevzuat_no": "12219",
+    "mevzuat_tur": 7,
+    "articles": null,
+    "genel_sartlar": false
+  },
+  "material_review": {
+    "status": "approved",
+    "reviewed_by": "yz:gemini-4-carbon",
+    "reviewed_at": "2026-12-09T09:02:53Z",
+    "evidence_path": "artifacts/reviews/evidence/mevzuat-material-review-003.json",
+    "evidence_sha256": "2086dff8db7397fbd33239f2820807aef7699808b292a1ed79cb7d5ef1641b7a",
+    "no_personal_data": true
+  }
+}

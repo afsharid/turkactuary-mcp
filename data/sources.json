@@ -449,5 +449,71 @@
     "training_permission": "blocked",
     "publication_permission": "approved",
     "notes": "Proje sahibi kararı 2026-11-18: 'Onaylıyorum (RAG + yayın)'; kanıt artifacts/reviews/evidence/yargitay-source-permission-001.json. Dayanak FSEK m.31; sitede kullanım şartı yayımlanmamış. Kararlar anonimleştirilmiş yayımlanır; her metin ingestion öncesi kişisel veri taramasından geçer. Yalnız MCP sunucusunun ayrı korpusunda (data/caselaw/) kullanılır; pilot korpusuna (data/corpus/) girmez. Eğitim izni verilmedi."
+  },
+  {
+    "id": "mevzuat_6098_haksiz_fiil",
+    "name": "mevzuat.gov.tr — 6098 — Türk Borçlar Kanunu — Haksız Fiillerden Doğan Borç İlişkileri (m.49–76) — güncel konsolide metin",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=6098&MevzuatTur=1&MevzuatTertip=5",
+    "source_type": "official_consolidated_legislation",
+    "license_status": "fsek_m31_candidate_site_notice_unverified",
+    "rag_permission": "approved",
+    "training_permission": "approved",
+    "publication_permission": "approved",
+    "notes": "MCP v0.2.0 korpus genişletmesi (2026-12-09). MevzuatNo=6098, MevzuatTur=1, MevzuatTertip=5. İlk yayım: RG 04.02.2011 / 27836. Onay: afsharid (2026-12-09), kanıt artifacts/reviews/evidence/mevzuat-permission-003.json. Yalnız MCP ek korpusunda (data/mcp_corpus/) kullanılır; pilot korpusuna (data/corpus/) girmez."
+  },
+  {
+    "id": "mevzuat_3095_consolidated",
+    "name": "mevzuat.gov.tr — 3095 — Kanuni Faiz ve Temerrüt Faizine İlişkin Kanun — güncel konsolide metin",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=3095&MevzuatTur=1&MevzuatTertip=5",
+    "source_type": "official_consolidated_legislation",
+    "license_status": "fsek_m31_candidate_site_notice_unverified",
+    "rag_permission": "approved",
+    "training_permission": "approved",
+    "publication_permission": "approved",
+    "notes": "MCP v0.2.0 korpus genişletmesi (2026-12-09). MevzuatNo=3095, MevzuatTur=1, MevzuatTertip=5. İlk yayım: RG 19.12.1984 / 18610. Onay: afsharid (2026-12-09), kanıt artifacts/reviews/evidence/mevzuat-permission-003.json. Yalnız MCP ek korpusunda (data/mcp_corpus/) kullanılır; pilot korpusuna (data/corpus/) girmez."
+  },
+  {
+    "id": "mevzuat_5510_is_kazasi_rucu",
+    "name": "mevzuat.gov.tr — 5510 — Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu — İş Kazası ve Rücu (m.13–25) — güncel konsolide metin",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=5510&MevzuatTur=1&MevzuatTertip=5",
+    "source_type": "official_consolidated_legislation",
+    "license_status": "fsek_m31_candidate_site_notice_unverified",
+    "rag_permission": "approved",
+    "training_permission": "approved",
+    "publication_permission": "approved",
+    "notes": "MCP v0.2.0 korpus genişletmesi (2026-12-09). MevzuatNo=5510, MevzuatTur=1, MevzuatTertip=5. İlk yayım: RG 16.06.2006 / 26200. Onay: afsharid (2026-12-09), kanıt artifacts/reviews/evidence/mevzuat-permission-003.json. Yalnız MCP ek korpusunda (data/mcp_corpus/) kullanılır; pilot korpusuna (data/corpus/) girmez."
+  },
+  {
+    "id": "mevzuat_reg_11467",
+    "name": "mevzuat.gov.tr — 11467 — Güvence Hesabı Yönetmeliği — güncel konsolide metin",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=11467&MevzuatTur=7&MevzuatTertip=5",
+    "source_type": "official_consolidated_legislation",
+    "license_status": "fsek_m31_candidate_site_notice_unverified",
+    "rag_permission": "approved",
+    "training_permission": "approved",
+    "publication_permission": "approved",
+    "notes": "MCP v0.2.0 korpus genişletmesi (2026-12-09). MevzuatNo=11467, MevzuatTur=7, MevzuatTertip=5. İlk yayım: RG 26.07.2007 / 26594. Onay: afsharid (2026-12-09), kanıt artifacts/reviews/evidence/mevzuat-permission-003.json. Yalnız MCP ek korpusunda (data/mcp_corpus/) kullanılır; pilot korpusuna (data/corpus/) girmez."
+  },
+  {
+    "id": "mevzuat_reg_12219",
+    "name": "mevzuat.gov.tr — 12219 — Sigorta Eksperleri Yönetmeliği — güncel konsolide metin",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=12219&MevzuatTur=7&MevzuatTertip=5",
+    "source_type": "official_consolidated_legislation",
+    "license_status": "fsek_m31_candidate_site_notice_unverified",
+    "rag_permission": "approved",
+    "training_permission": "approved",
+    "publication_permission": "approved",
+    "notes": "MCP v0.2.0 korpus genişletmesi (2026-12-09). MevzuatNo=12219, MevzuatTur=7, MevzuatTertip=5. İlk yayım: RG 22.06.2008 / 26914. Onay: afsharid (2026-12-09), kanıt artifacts/reviews/evidence/mevzuat-permission-003.json. Yalnız MCP ek korpusunda (data/mcp_corpus/) kullanılır; pilot korpusuna (data/corpus/) girmez."
+  },
+  {
+    "id": "mevzuat_reg_11444",
+    "name": "mevzuat.gov.tr — 11444 — Karayolları Motorlu Araçlar Zorunlu Mali Sorumluluk Sigortasında Tarife Uygulama Esasları Hakkında Yönetmelik — güncel konsolide metin",
+    "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=11444&MevzuatTur=7&MevzuatTertip=5",
+    "source_type": "official_consolidated_legislation",
+    "license_status": "fsek_m31_candidate_site_notice_unverified",
+    "rag_permission": "approved",
+    "training_permission": "approved",
+    "publication_permission": "approved",
+    "notes": "MCP v0.2.0 korpus genişletmesi (2026-12-09). MevzuatNo=11444, MevzuatTur=7, MevzuatTertip=5. İlk yayım: RG 14.07.2007 / 26582. Onay: afsharid (2026-12-09), kanıt artifacts/reviews/evidence/mevzuat-permission-003.json. Yalnız MCP ek korpusunda (data/mcp_corpus/) kullanılır; pilot korpusuna (data/corpus/) girmez."
   }
 ]
