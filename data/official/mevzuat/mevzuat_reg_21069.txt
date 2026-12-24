@@ -104,6 +104,8 @@ ve Türkiye Finansal Raporlama Standardı adıyla yayımlanan muhasebe
 
 standartlarını,
 
+i) (Ek:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027) TVF: Türkiye Varlık Fonunu,
+
 ifade eder.
 
 İKİNCİ BÖLÜM
@@ -286,7 +288,19 @@ MADDE 6 – (1) Gerekli özsermaye, 7 nci maddede
 
 belirtilen birinci ve 8 inci maddede belirtilen ikinci yöntem ile elde edilen
 
-sonuçlardan büyük olanıdır.
+sonuçlardan büyük (Değişik ibare:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
+
+olanı ile 8/A maddesi uyarınca elde edilen sonucun toplamıdır.
+
+[Korpus notu: 1/1/2027’ye kadar fıkranın sonu “büyük olanıdır.” şeklindedir.]
+
+(2) (Ek:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027) Ancak gerekli özsermaye,
+
+sermaye yeterliliği tablosu hazırlama dönemindeki baz sermaye ve şirketin sahip
+
+olduğu ruhsatlar için geçerli olan asgari kuruluş sermaye miktarları toplamının
+
+%50’sinden az olamaz.
 
 Birinci yönteme göre gerekli özsermaye
 
@@ -432,39 +446,53 @@ Topluluk içi bankalar veya katılım bankaları
 
 0,030
 
-c)
+c) (Değişik satır:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
 
-Devlet borçlanma araçları (eurobond dahil), Hazine Müsteşarlığı
+Devlet borçlanma araçları (eurobond dahil), Hazine ve Maliye Bakanlığı kira
 
-varlık kiralama şirketince ihraç edilen kira sertifikaları
-
-0,000
-
--
-
-(Değişik ibare:RG-26/5/2023-32202) Kurumca
-
-belirlenecek kalkınma bankalarınca ihraç edilen borçlanma araçları
+sertifikaları, TVF borçlanma araçları ve kira sertifikaları
 
 0,000
 
-Bankalarca ihraç edilen borçlanma araçları, kaynak kuruluşu bankalar
+Kurumca belirlenecek kalkınma bankalarınca ihraç edilen borçlanma araçları
 
-olan varlık kiralama şirketlerince ihraç edilen kira sertifikaları
+0,000
+
+Banka borçlanma araçları ve kira sertifikaları
 
 0,050
 
-Bankalar dışındaki kuruluşlarca ihraç edilen özel sektör borçlanma
-
-araçları, kaynak kuruluşu bankalar olmayan varlık kiralama şirketlerince
-
-ihraç edilen kira sertifikaları
+Bankalar dışındaki özel sektör borçlanma araçları ve kira sertifikaları
 
 0,100
 
-Topluluk içi ihraççılar
+7/8/2007 tarihli ve 26606 Resmî Gazete’de yayımlanan Sigorta ve Reasürans ile
+
+Emeklilik Şirketlerinin Mali Bünyelerine İlişkin Yönetmeliğin 14 üncü maddesinin
+
+sekizinci fıkrasındaki istisna kapsamında alınan topluluk içi borçlanma araçları
+
+ile kira sertifikaları (TVF ve TVF’nin çoğunluk payına sahip olduğu ortaklıklar
+
+hariç)
 
 0,200
+
+İlgili müeyyideler saklı kalmak kaydıyla, Sigorta ve Reasürans ile Emeklilik
+
+Şirketlerinin Mali Bünyelerine İlişkin Yönetmeliğin 14 üncü maddesinin sekizinci
+
+fıkrasına aykırı olarak alınan topluluk içi borçlanma araçları ve kira
+
+sertifikaları
+
+1,000
+
+TVF’nin çoğunluk payına sahip olduğu veya hakim hissedarı olduğu ortaklıkların
+
+borçlanma araçları ile kira sertifikalarının risk katsayısı ilgili kategorideki
+
+katsayının %50’sidir.
 
 ç)
 
@@ -474,57 +502,65 @@ işlemlerinden alacaklar
 
 0,000
 
-d)
+d) (Değişik satır:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
 
 BIST 30 endeksindeki pay senetleri
 
 0,050
 
-BIST endeksindeki diğer pay senetleri
+BIST 100 endeksindeki pay senetleri
 
-0,100
+0,075
 
-BIST’te işlem görmeyen pay senetleri
-
-0,250
-
-Topluluğa ait pay senetleri (BIST’te işlem görüp görmediğine
-
-bakılmaksızın)
-
-0,200
-
-e)
-
-Menkul kıymet yatırım fonları katılma belgeleri;
-
-Kamu borçlanma araçları fonları
-
-0,050
-
-Para piyasası fonları
-
-0,100
-
-Özel sektör borçlanma araçları fonları, hisse senedi fonları
+BIST Yıldız endeksindeki pay senetleri
 
 0,150
 
-Borsa yatırım fonları, girişim sermayesi yatırım fonları, gayrimenkul
+Diğer pay senetleri
 
-yatırım fonları
+0,350
 
-0,200
+BIST 30 endeksindeki topluluğa ait pay senetleri
 
-Diğer
+0,100
 
-0,250
+BIST 100 endeksindeki topluluğa ait pay senetleri
 
-f)
+0,150
 
-(Değişik
+İlgili müeyyideler saklı kalmak kaydıyla, Sigorta ve Reasürans ile Emeklilik
 
-satır: RG-6/8/2024-32624) (3)
+Şirketlerinin Mali Bünyelerine İlişkin Yönetmeliğin 14 üncü maddesinin birinci
+
+fıkrasına aykırı olarak alınan pay senetleri
+
+1,000
+
+Elde tutulan pay senetlerinin portföy değerinin, son üç aylık ortalama günlük
+
+işlem hacmine oranı %100’den büyükse; %100’ün üzerindeki her %25’lik dilim için
+
+risk katsayısına 0,020 eklenir. Bu şekilde hesaplanan toplam risk katsayısı
+
+0,900’ü aşamaz.
+
+e) (Değişik satır:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
+
+Yatırım fonlarının muhteva ettiği finansal varlıklar ilgili varlık kategorisi
+
+içinde hesaplamaya dahil edilir.
+
+Sigorta ve Reasürans ile Emeklilik Şirketlerinin Mali Bünyelerine İlişkin
+
+Yönetmelik hükümleri saklı kalmak kaydıyla, ünvanında “fon sepeti” ibaresi yer
+
+alan fonlar ile portföy dağılım raporuna erişilemeyen fonlar ve bu nitelikteki
+
+fonları içeren fonların katılma payları
+
+1,000
+
+f) (Değişik satır:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
 
 Bağlı menkul
 
@@ -573,6 +609,16 @@ ve Reasürans ile Emeklilik Şirketlerinin Teknik Karşılıklarına ve Bu
 Karşılıkların Yatırılacağı Varlıklara İlişkin Yönetmelik kapsamında varlık
 
 yeterliliğine sahip olmayan şirketler
+
+1,000
+
+İlgili müeyyideler saklı kalmak kaydıyla, Sigorta ve Reasürans ile Emeklilik
+
+Şirketlerinin Mali Bünyelerine İlişkin Yönetmeliğin 14/C maddesinin ikinci,
+
+dördüncü ve altıncı fıkralarına aykırı olarak alınan ortaklık payları ve
+
+gayrimenkuller
 
 1,000
 
@@ -712,9 +758,53 @@ ii) 60 günden fazla geçenler
 
 1,000
 
-n) (Mülga satır: RG-6/8/2024-32624) (3)
+n) (Yeniden düzenlenen satır:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
 
-o) (Mülga satır: RG-6/8/2024-32624) (3)
+Altına dayalı finansal varlıklar
+
+0,050
+
+Altın haricindeki kıymetli madenlere dayalı finansal varlıklar
+
+0,250
+
+o) (Yeniden düzenlenen satır:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
+
+Yabancı varlıklar;
+
+i) OECD’ye üye ülkelerin merkezi yönetimleri ile merkez bankaları, Avrupa Merkez
+
+Bankası, İslam Kalkınma Bankası ve Uluslararası İslami Likidite Kurumunca (IILM)
+
+ihraç edilen sabit getirili finansal varlıkların
+
+21/1/2009 tarihli ve 27117 sayılı Resmî Gazete’de yayımlanan Sigorta ve
+
+Reasürans ile Emeklilik Şirketlerinin Teknik Karşılıklarının Yatırılacağı
+
+Yabancı Varlıklara İlişkin Tebliğ kapsamında Türkiye dışında bulunan risklerle
+
+ilgili ayrılan teknik karşılık tutarına kadar olan kısmı için
+
+0,000
+
+Türkiye dışında bulunan risklerle ilgili ayrılan teknik karşılık tutarını aşan
+
+kısmının nakit ve nakit benzeri varlıklar ve finansal varlıklar ile riski
+
+sigortalılara ait finansal yatırımlar toplamına oranının
+
+- %20’sine kadar olan kısmı için
+
+0,100
+
+- %20’sinin üzerindeki kısmı için
+
+1,000
+
+ii) Diğer yabancı varlıklar
+
+1,000
 
 ö)
 
@@ -952,9 +1042,11 @@ Hayat
 
 (6) Yazım riski hes abında,
 
-son 12 aylık brüt yazılan primlerden varsa bölüşmeli reasürans yoluyla
+son 12 aylık brüt yazılan primlerden varsa bölüşmeli reasürans yoluyla (Ek
 
-reasüröre devredilenler düşülerek kalan tutar branşlar itibarıyla aşağıdaki
+ibare:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027) 8 inci maddenin üçüncü
+
+fıkrası kapsamında belirlenen mali ve teknik kriterleri sağlayan reasüröre devredilenler düşülerek kalan tutar branşlar itibarıyla aşağıdaki
 
 oranlar ile çarpılır.
 
@@ -1084,111 +1176,11 @@ Hayat
 
 0,025
 
-(7) Bulunan sonuçlar, reasürans
+(7) (Mülga:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
 
-şirketleri hariç dağıtım kanalına göre aşağıdaki oranlarla da çarpılır.
+[Korpus notu: 1/1/2027’ye kadar yedinci fıkranın dağıtım kanalı çarpanları
 
-a)
-
-Doğrudan satış kanalı
-
-1,150
-
-b)
-
-Çağrı merkezi dâhil mesafeli satış yöntemleri
-
-1,150
-
-c)
-
-Topluluk içindeki acenteler (bankalar, leasing ve finansman
-
-şirketleri vb.)
-
--
-
-Kaza ve hayat branşları
-
-1,150
-
-1,000
-
-ç)
-
-Topluluk dışındaki acenteler
-
--
-
-Levhaya kayıtlı acenteler (tahsilat yapmayan)
-
--
-
-Levhaya kayıtlı acenteler (tahsilat yapan)
-
--
-
-Levhaya kayıt şartı aranmayan acenteler (bankalar, özel kanunla kurulmuş ve
-
-kendisine acentelik yetkisi verilen kuruluşlar)
-
-0,800
-
-1,000
-
-1,000
-
-d)
-
-Brokerlar (tahsilat yapmayan)
-
--
-
-Kara araçları, kara araçları sorumluluk, genel zararlar, kaza ve hayat
-
-branşları
-
--
-
-Nakliyat, yangın ve doğal afetler, raylı araçlar, hava araçları, su araçları
-
-branşları
-
--
-
-Diğer branşlar
-
-1,150
-
-0,800
-
-1,000
-
-e)
-
-Brokerlar (tahsilat yapan)
-
--
-
-Kara araçları, kara araçları sorumluluk, genel zararlar, kaza ve hayat
-
-branşları
-
--
-
-Nakliyat, yangın ve doğal afetler, raylı araçlar, hava araçları, su araçları
-
-branşları
-
--
-
-Diğer branşlar
-
-1,400
-
-1,125
-
-1,250
+yürürlüktedir; eski metin bu kopyada yer almaz.]
 
 (8) Kur riski, tüm döviz varlık ve yükümlülükler ile
 
@@ -1239,6 +1231,50 @@ yapılmaz.
 Yönetmelikte geçen oran ve tutarları %50’sine kadar (%50 dâhil) artırabilir
 
 veya azaltabilir.
+
+(13) (Ek:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027) On ikinci fıkra hükümleri
+
+saklı kalmak kaydıyla, Kurum 18/10/2022 tarihli ve 31987 sayılı Resmî Gazete’de
+
+yayımlanan Sigortacılık Verilerinin Toplanması, Saklanması ve Paylaşılmasına
+
+Dair Yönetmelik kapsamında verilerin doğru, eksiksiz, tutarlı ve zamanında
+
+iletilmesini ölçümleyen veri olgunluğu seviyesini dikkate alarak şirket özelinde
+
+bu Yönetmelikte geçen oran ve tutarları ayrıca %50’sine kadar (%50 dahil)
+
+artırabilir.
+
+İlave özsermaye yükümlülüğü
+
+MADDE 8/A – (Ek:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
+
+(1) Şirketler, yürürlükte bulunan kefalet senetleri kapsamında verilen brüt
+
+teminat tutarının %0,5’inden az olmamak kaydıyla net teminat tutarının %5’i
+
+oranında ilave özsermaye bulundurmakla yükümlüdür.
+
+(2) Birinci fıkradaki net teminat tutarı, brüt teminat tutarından 8 inci
+
+maddenin üçüncü fıkrası kapsamında belirlenen mali ve teknik kriterleri sağlayan
+
+reasürörlere devredilen risk tutarlarının düşülmesi suretiyle hesaplanır.
+
+(3) Birinci fıkradaki brüt teminat tutarının hesabında bir veya birden fazla
+
+sözleşme ile aynı kişiye verilen brüt teminatların toplamı altı yüz bin Türk
+
+lirasının altında olan sözleşmeler dikkate alınmaz.
+
+(4) Üçüncü fıkradaki maktu tutar; her yıl Ocak ve Temmuz aylarında Türkiye
+
+İstatistik Kurumu tarafından açıklanan Yurtiçi Üretici Fiyat Endeksi yıllık
+
+değişim oranında (bir önceki yılın aynı ayına göre) artırılır. Bu artışın
+
+hesabında on bin Türk lirasının küsuru dikkate alınmaz.
 
 İdari tedbirler
 
@@ -1362,6 +1398,32 @@ hükümleri ise bu Yönetmeliğin yayımı tarihinden itibaren geçerli olmak ü
 
 yürürlükten kaldırılmıştır.
 
+Geçiş hükümleri
+
+GEÇİCİ MADDE 1 – (Ek:RG-15/12/2026-33461) (4) (Yürürlük: 1/1/2027)
+
+(1) 6 ncı maddenin ikinci fıkrası 2027 yılı için %25, 2028 yılı için %33, 2029
+
+yılı ve sonrası için %50 oranı esas alınarak uygulanır.
+
+(2) Sigorta ve Reasürans ile Emeklilik Şirketlerinin Mali Bünyelerine İlişkin
+
+Yönetmeliğin geçici 2 nci maddesinin üçüncü fıkrası uyarınca elde tutulabilen
+
+topluluk içi borçlanma araçları ve kira sertifikaları için 8 inci maddenin
+
+ikinci fıkrası kapsamında aktif riski hesabında 0,200 risk katsayısı uygulanır.
+
+(3) Sigorta ve Reasürans ile Emeklilik Şirketlerinin Mali Bünyelerine İlişkin
+
+Yönetmeliğin geçici 2 nci maddesinin üçüncü fıkrası uyarınca elde tutulabilen
+
+hisse senetlerinin 8 inci maddenin ikinci fıkrası kapsamındaki aktif riski
+
+hesabında BIST 100 endeksi için 0,300, BIST Yıldız endeksi için 0,600, diğerleri
+
+için 0,750 risk katsayısı uygulanır.
+
 Yürürlük
 
 MADDE 12 – (1) Bu Yönetmeliğin 8 inci
@@ -1395,6 +1457,8 @@ değişiklikle Yönetmeliğin 3 üncü maddesinin birinci fıkrasına (a) ve (b)
 bentleri eklenmiş, diğer bentler buna göre teselsül ettirilmiştir.
 
 (3) Bu değişiklik 31/12/2024 tarihinde yürürlüğe girer.
+
+(4) Bu değişiklik 1/1/2027 tarihinde yürürlüğe girer.
 
 Yönetmeliğin Yayımlandığı Resmî Gazete’nin
 
@@ -1443,3 +1507,9 @@ Sayısı
 31/12/2024
 
 32769 (5. Mükerrer)
+
+6
+
+15/12/2026
+
+33461

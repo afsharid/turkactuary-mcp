@@ -230,6 +230,12 @@ düzenlenecek sigorta sözleşmelerinin primlerinde %20’ye kadar indirim
 
 uygulaması getirebilir.
 
+(11) (Ek:RG-15/12/2026-33461) Kurum, ilgili mevzuat kapsamında sürücü takip ve
+
+analiz sistemi bulunan araçlar için bu Yönetmelikte düzenlenen oranlara ek
+
+olarak %20’ye kadar indirim uygulaması getirebilir.
+
 İndirimlerin ve
 
 artırımların uygulanması
@@ -986,6 +992,14 @@ tutarların küsuratlı olması halinde bu küsuratlar bir üst tam sayıya ibla
 
 edilir.
 
+(2) (Ek:RG-15/12/2026-33461) Birinci fıkra kapsamında acente komisyonu olarak
+
+tahakkuk ettirilecek tutar, bu Yönetmeliğin geçici 11 inci maddesinin beşinci
+
+fıkrası ile Ek-4’ünün 2 nci maddesinin ikinci fıkrasının (a) bendi uyarınca
+
+hesaplanacak olan tutardan fazla olamaz.
+
 Vadesi devam eden
 
 Karayolları Motorlu Araçlar Zorunlu Mali Sorumluluk Sigortası ve Zorunlu
@@ -1078,13 +1092,19 @@ tarafından açıklanan asgari ücret artış oranı, %30 ağırlık ile Türkiy
 
 İstatistik Kurumu (TÜİK) tarafından açıklanan harcama endeksi - kişisel
 
-ulaştırma araçlarının yedek parça ve aksesuarları fiyat artış oranı, %15
+(Değişik ibare:RG-15/12/2026-33461) (21) (Yürürlük: 1/1/2027) ulaşım araçlarının
 
-ağırlık ile TÜİK tarafından açıklanan harcama endeksi - motorlu araçlar fiyat
+parça ve aksesuarları fiyat artış oranı, %15
+
+ağırlık ile TÜİK tarafından açıklanan harcama endeksi - motorlu (Değişik
+
+ibare:RG-15/12/2026-33461) (21) (Yürürlük: 1/1/2027) taşıtlar fiyat
 
 artış oranı ve %10 ağırlık ile TÜİK tarafından açıklanan harcama endeksi -
 
-kişisel ulaştırma araçlarının bakım ve onarımı fiyat artış oranı dikkate
+kişisel (Değişik ibare:RG-15/12/2026-33461) (21) (Yürürlük: 1/1/2027) ulaşım
+
+araçlarının bakım ve onarımı fiyat artış oranı dikkate
 
 alınır. (Ek cümle:RG-13/12/2024-32751)
 
@@ -1224,13 +1244,23 @@ sigorta süresi boyunca 7. basamakta bulunan işletenler için sigorta sözleşm
 
 süresi içinde herhangi bir tazminat ödemesi yapılmaması durumunda müteakip
 
-sigorta sözleşmesinde 8. basamak uygulanır. 1. basamakta bulunan işletenler
+sigorta sözleşmesinde 8. basamak uygulanır. 
 
-için sigorta süresi içinde üç ve daha fazla trafik kazasından kaynaklanan
+(Değişik cümle:RG-15/12/2026-33461) (21) (Yürürlük: 1/1/2027) En az üç sigorta
 
-tazminat ödemesi yapılması halinde müteakip sigorta sözleşmesinde 0. basamak
+süresince 8. basamakta bulunan işletenler için ilk maddi tazminat ödemesi
 
-uygulanır.
+bakımından müteakip sigorta sözleşmesinde bu Yönetmeliğin 5 inci maddesinin
+
+üçüncü fıkrası kapsamında prim artırımı uygulanmaz.
+
+[Korpus notu: 1/1/2027’ye kadar yürürlükte olan ikinci cümle: “1. basamakta
+
+bulunan işletenler için sigorta süresi içinde üç ve daha fazla trafik kazasından
+
+kaynaklanan tazminat ödemesi yapılması halinde müteakip sigorta sözleşmesinde 0.
+
+basamak uygulanır.”]
 
 (15) (Ek:RG-4/4/2023-32153) (17)
 
@@ -1261,6 +1291,12 @@ grubunda beş (dâhil) araca kadar özel, beş araçtan sonra ise tüzel olarak
 dikkate alınır. 13 üncü maddenin birinci fıkrasının üçüncü cümlesi kapsamında
 
 düzenlenen kısa süreli sigortalar için bu fıkra hükmü uygulanmaz.
+
+(18) (Ek:RG-15/12/2026-33461) (21) (Yürürlük: 1/1/2027) Motorlu bisiklet araç
+
+grubuna, bu madde uyarınca motosiklet araç grubu için belirlenen azami primler
+
+%40 indirimli olarak uygulanır.
 
 Riskli
 
@@ -1433,6 +1469,16 @@ tarihinde yürürlüğe girer.
 (20) Bu değişiklik
 
 1/1/2026 tarihinde yürürlüğe girer.
+
+(21) Bu değişiklik 1/1/2027 tarihinde yürürlüğe girer.
+
+[Korpus notu: RG-15/12/2026-33461 değişikliği eklerde Tablo 13, Tablo 14 ve
+
+Ek-3/B’yi değiştirmiş, Tablo 21 ve Tablo 22’yi eklemiştir; yürürlük 1/1/2027.
+
+Ekler bu korpusta yer almaz; resmî ek:
+
+https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-2-1.pdf]
 
 Yönetmeliğin
 
@@ -1639,3 +1685,9 @@ Sayısı
 27/12/2025
 
 33120
+
+32.
+
+15/12/2026
+
+33461

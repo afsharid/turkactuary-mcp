@@ -1,0 +1,525 @@
+MOTORLU ARAÇ SİGORTALARINDA HASAR VE TAZMİNAT
+
+İŞLEMLERİNE İLİŞKİN YÖNETMELİK
+
+BİRİNCİ BÖLÜM
+
+Başlangıç Hükümleri
+
+Amaç
+
+MADDE 1 –
+
+(1) Bu Yönetmeliğin amacı, hak sahiplerinin menfaatlerinin korunmasını ve tazminat taleplerinin etkin, şeffaf ve izlenebilir şekilde sonuçlandırılmasını teminen motorlu araç sigortalarında hasar ve tazminat işlemlerinin yürütülmesinde uygulanacak asgari standartları belirlemek ve bu işlemlere ilişkin kayıtların tutulması ile muhafazasına yönelik usul ve esasları düzenlemektir.
+
+Kapsam
+
+MADDE 2 –
+
+(1) Bu Yönetmelik, Türkiye’de karayolları motorlu araçlar zorunlu mali sorumluluk sigortası, motorlu kara taşıtları ihtiyari mali sorumluluk sigortası ve kara araçları kasko sigortası branşlarında faaliyet gösteren sigorta şirketleri tarafından söz konusu branşların genel şartlarında yer alan teminatlar uyarınca yürütülen hasar ve tazminat işlemlerini kapsar.
+
+(2) Güvence Hesabının karayolları motorlu araçlar zorunlu mali sorumluluk sigortası kapsamında yürüttüğü işlemler ile Türkiye Motorlu Taşıt Bürosunun Yeşil Kart Sigortası kapsamındaki işlemleri bu Yönetmelik hükümlerine tabidir. Bu Yönetmelikte şirketler için öngörülen hükümler, Güvence Hesabı ve Türkiye Motorlu Taşıt Bürosu hakkında da uygulanır.
+
+Dayanak
+
+MADDE 3 –
+
+(1) Bu Yönetmelik, 3/6/2007 tarihli ve 5684 sayılı Sigortacılık Kanunu ile 47 sayılı Sigortacılık ve Özel Emeklilik Düzenleme ve Denetleme Kurumunun Teşkilat ve Görevleri Hakkında Cumhurbaşkanlığı Kararnamesinin 18 inci maddesi hükümlerine dayanılarak hazırlanmıştır.
+
+Tanımlar
+
+MADDE 4 –
+
+(1) Bu Yönetmelikte yer alan;
+
+a) Ağır hasarlı araç: Aracın onarımının mümkün olduğu ilgili mevzuat çerçevesinde eksper raporu ile tespit edilen ve 31/1/2018 tarihli ve 30318 sayılı Resmî Gazete’de yayımlanan Araçların Satış, Devir ve Tescil Hizmetlerinin Yürütülmesi Hakkında Yönetmeliğin 43 üncü maddesine göre işlem yapılması gereken araçları,
+
+b) Anlaşmalı kuruluş: Şirket ile akdedilen sözleşme çerçevesinde, hasar süreçlerinde yedek parça tedariki, aracın onarımı gibi konularda ayni yardım sağlayan kuruluşları,
+
+c) Başvuru sahibi: Kanunda düzenlenen, sigortacılık yapan kurum veya kuruluşlardan ya da Hesaptan talep edilecek tazminat alacağını takip ile yetkili olan kişileri,
+
+ç) Bilirkişi: Hukuki değerlendirme dışında çözümü için uzmanlık, özel ve teknik bilgi gerektiren olaylarda, görüşüne başvurulmak amacıyla bilirkişi listesine kayıtlı veya zorunlu hallerde liste dışından atanacak gerçek veya tüzel kişileri,
+
+d) Dosya: Başvuru sahibinin tazminat talebi üzerine şirket nezdinde talebin alınması, incelenmesi, değerlendirilmesi ve sonuçlandırılması süreçlerine ilişkin tüm bilgi, belge ve kayıtların tutulduğu, bilgi güvenliği ve arşivleme standartlarına uygun olarak fiziki veya elektronik ortamda tutulan klasörü,
+
+e) Dosya karar tarihi: Dosya tamamlandıktan sonra tazminatın ödenip ödenmemesine dair şirket yetkilileri tarafından verilen nihai karara ilişkin tarihi,
+
+f) Eksper: Kanunun 2 nci maddesinin birinci fıkrasının (n) bendinde tanımı yapılan sigorta eksperlerini,
+
+g) Hasar: Sigorta teminatı kapsamında rizikonun gerçekleşmesi sonucu ortaya çıkan zararı,
+
+ğ) Hasar yönetim şirketi: Hasar ihbarının alınarak sistem üzerinden dosya açılması, başvuru sahibinden bilgi ve belge talep edilmesi ile tazminat talebinin değerlendirilmesi hizmetlerinin tamamını sunan şirketi,
+
+h) Hesap: Güvence Hesabını,
+
+ı) Kalıcı veri saklayıcısı: Başvuru sahibinin gönderdiği ya da kendisine gönderilen bilgiyi, bu bilginin amacına uygun olarak makul bir süre içinde incelemesine elverecek şekilde kaydedilmesini ve değiştirilmeden kopyalanmasını sağlayan ve bu bilgiye aynen ulaşılmasına imkân veren kısa mesaj, elektronik posta, internet, mobil uygulama, disk, CD, DVD, hafıza kartı ile Sigorta Bilgi ve Gözetim Merkezi üzerinden veya e-Devlet üzerinden kurulacak yapı ve benzeri her türlü araç veya ortamı,
+
+i) Kanun: 3/6/2007 tarihli ve 5684 sayılı Sigortacılık Kanununu,
+
+j) KDV: Katma değer vergisini,
+
+k) Kurum: Sigortacılık ve Özel Emeklilik Düzenleme ve Denetleme Kurumunu,
+
+l) Merkez: Sigorta Bilgi ve Gözetim Merkezini,
+
+m) Sigorta suistimali: 30/4/2011 tarihli ve 27920 sayılı Resmî Gazete’de yayımlanan Yanlış Sigorta Uygulamalarının Tespiti, Bildirimi, Kaydı ve Bu Uygulamalarla Mücadele Usul ve Esasları Hakkında Yönetmelik kapsamında, sigorta ilişkisi içerisindeki taraflardan ya da bu ilişkide rol oynayan kişilerden bir veya birkaçına haksız menfaat sağlamaya yönelik her türlü fiili,
+
+n) Şirket: Türkiye'de kurulmuş sigorta şirketleri ile yabancı ülkelerde kurulmuş sigorta şirketlerinin Türkiye'deki şubelerini,
+
+o) Tahkim: Kanun ile kurulan Sigorta Tahkim Komisyonunu,
+
+ö) Tam hasarlı araç: Aracın onarım kabul etmez bir hale geldiği ilgili mevzuat çerçevesinde eksper raporu ile tespit edilen ve Araçların Satış, Devir ve Tescil Hizmetlerinin Yürütülmesi Hakkında Yönetmeliğin 44 üncü maddesine göre işlem yapılması gereken araçları,
+
+ifade eder.
+
+İKİNCİ BÖLÜM
+
+Hasar ve Tazminat Kayıt Sistemi
+
+Hasar ve tazminat işlemleri prosedürlerinin oluşturulması
+
+MADDE 5 –
+
+[Korpus notu: Bu madde, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Şirket, hasarın gerçekleştiğinin ihbar edilmesiyle başlayan ve tazminat ödemesinin yapılması ya da talebin reddedilmesiyle sona eren hasar ve tazminat işlemlerine ilişkin prosedür ile iş akış şemasını hazırlamakla yükümlüdür.
+
+(2) Hazırlanan prosedür ve iş akış şeması, şirket yönetim kurulu tarafından onaylanır ve ilgili personele tebliğ edilir.
+
+(3) Söz konusu prosedür ile iş akış şeması asgari olarak aşağıdaki konuları içerir:
+
+a) Hasar ihbarının alınmasına ilişkin süreçleri.
+
+b) Hasarın gerçekleşmesi halinde talep edilecek bilgi ve belgelerin branş bazında belirlenmesini.
+
+c) Talebin değerlendirilmesine ve hasar tespitine ilişkin aşamaları.
+
+ç) Ödeme veya ret kararına ilişkin süreçleri.
+
+d) Ödeme ve ret işlemlerine ilişkin yetki limitleri ve sorumluları.
+
+e) Tam ve ağır hasarlı araçların satışında izlenecek usul ve esasları.
+
+f) Lütuf ödemesinin yapılabileceği hâlleri, bu ödemelere ilişkin usul ve esaslar ile onay mercilerini.
+
+(4) Hazırlanan prosedür mevzuatta meydana gelen değişiklikler dikkate alınarak periyodik olarak gözden geçirilir ve güncellenir.
+
+(5) Hasar ve tazminat dosyalarına ilişkin değerlendirme yapan şirket personeline, ilgili mevzuat hükümleri ile şirketin hasar ve tazminat işlemleri prosedürlerini kapsayacak şekilde, en geç üç yılda bir eğitim verilir. Verilen eğitimlere katılan personele ilişkin bilgiler, denetime hazır şekilde muhafaza edilir. Söz konusu eğitimler, şirket bünyesinde verilebileceği gibi dışarıdan hizmet alımı yoluyla da gerçekleştirilebilir.
+
+(6) Hasar işlemlerinin hasar yönetim şirketlerince yürütülmesi halinde söz konusu işlemler şirket tarafından hazırlanan ve onaylanan prosedürlere uygun olarak gerçekleştirilir.
+
+(7) Tazminat tutarının ödenmesine esas yetki limitleri, tazminat ödenmesini geciktirmeyecek şekilde belirlenir.
+
+Bilgi işlem sistemine ilişkin gereklilikler
+
+MADDE 6 –
+
+[Korpus notu: Bu madde, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Şirket ihbar ve şikâyetlerin alınmasını teminen; kurumsal internet sitesi, mobil uygulama ve benzeri sistemler üzerinden erişilebilir bir başvuru ekranı, kesintisiz şekilde ulaşılabilir bir telefon hattı ve kurumsal e-posta adresi oluşturmakla yükümlüdür. Şirketin kurumsal internet sitesinin, mobil uygulamasının ve benzeri sistemlerinin, gerekli belgelerin elektronik ortamda yüklenebilmesine, hasar dosyalarının güncel durumunun sorgulanabilmesine, eksper ve aktüeryal hesaplama raporlarının görüntülenebilmesine imkân sağlayacak nitelikte olması gerekir.
+
+(2) Şirketlerin bilgi işlem sistemleri, hasar ve tazminat işlemlerinin etkin, kesintisiz ve güvenli şekilde yürütülmesini sağlayacak nitelikte olmak zorundadır. Hasar ve tazminat işlemlerinin dışarıdan hizmet alınmak suretiyle yürütülmesi hâlinde şirket, söz konusu işlemlerin mevzuata uygun şekilde yürütülmesini ve yapılan işlemlerin şirket bilgi işlem sistemine eş zamanlı olarak aktarılmasını sağlamakla yükümlüdür.
+
+(3) Şirket hasar yönetimine ilişkin olarak sistemde yer alan verilerin günlük olarak yedeklenmesini sağlamak ve sistemde meydana gelebilecek kesinti veya veri kayıpları durumunda, yedeklenen verileri en geç bir iş günü içerisinde erişilebilir ve kullanılabilir hale getirmekle yükümlüdür.
+
+(4) Bilgi işlem sistemi dosya bazında gerçekleştirilen tüm işlemlerin yürütülmesine, sonradan izlenmesine ve denetlenmesine imkân verecek nitelikte olmak zorundadır. Şirket, hasar dosyalarının elektronik ortamda kayıt altına alınmasına ve saklanmasına ilişkin Kurum tarafından belirlenecek usul ve esaslara uygun olmak kaydıyla, fiziki dosya tutmaksızın yalnızca elektronik dosya tutabilir.
+
+Kaydedilecek asgari bilgiler
+
+MADDE 7 –
+
+[Korpus notu: Bu madde, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Hasarın gerçekleştiğine dair ihbarın yapılmasından itibaren dosyaya ilişkin tüm süreç ve aşamalar, şirketin kendi sunucularında muhafaza edilir.
+
+(2) Dosya üzerinde gerçekleştirilen işlemlere ilişkin olarak işlemin yapıldığı tarih ve saat, işlemi yapan personele ait bilgiler ile yapılan değişikliğin mahiyetini gösteren iz kayıtları tutulur. Hasar dosyaları kapatılmış olsa dahi söz konusu bilgi ve kayıtların erişilebilir ve dosyanın tüm aşamalarının izlenebilir olması sağlanır.
+
+(3) Bilgi işlem sisteminde, her bir hasar dosyasına ilişkin olarak asgari aşağıdaki bilgiler kayıt altına alınır:
+
+a) Poliçe numarası.
+
+b) Hasar dosya numarası.
+
+c) Başvuru sahibinin ve hak sahibinin adı, soyadı veya tüzel kişi ünvanı.
+
+ç) Başvuru sahibinin ve hak sahibinin Türkiye Cumhuriyeti kimlik numarası veya vergi kimlik numarası; yabancı uyruklu başvuru sahipleri bakımından pasaport numarası veya yabancı kişilere verilen geçici kimlik numarası.
+
+d) Başvuru sahibinin ve hak sahibinin adres ve iletişim bilgileri.
+
+e) Dain-i mürtehin bilgisi.
+
+f) Kurum tarafından belirlenen branş ve alt branş kodu.
+
+g) Hasar tarihi ve ihbar tarihi.
+
+ğ) İl/ilçe detayında hasarın meydana geldiği yer.
+
+h) Hasar türü (maddi/bedeni/manevi).
+
+ı) İhbarın kaynağı (başvuru sahibi, onarım servisi, diğer şirketler).
+
+i) Dosyanın niteliği veya hukuki aşaması (doğrudan başvuru, dava, tahkim, icra).
+
+j) Bilirkişi, uzman, eksper veya aktüer tarafından hazırlanan ön ve kesin rapor tarihi.
+
+k) Dosyanın tamamlanması için gereken evraklar.
+
+l) Evrakların talep tarihi.
+
+m) Talep edilen belgelerin şirkete ulaşma tarihi.
+
+n) Dosya tamamlanma tarihi.
+
+o) Dosya karar tarihi.
+
+ö) Ödeme türü (tazminat, eksper ücreti, aktüer ücreti, bilirkişi ücreti, avukatlık ücreti, arabuluculuk ücreti, yargılama giderleri, faiz ve ilgili diğer giderler).
+
+p) Ödeme tutarı.
+
+r) Ödeme tarihi.
+
+s) Ödemenin yapıldığı taraf (hak sahibi, hak sahibi vekili, anlaşmalı kuruluş, sigorta şirketi).
+
+ş) Talebin reddedilmesi halinde ret gerekçesi, ret tarihi ve ilgililere bildirim tarihi.
+
+t) Dosyanın güncel durumuna ilişkin açıklama.
+
+(4) Yeni evrak taleplerinde her bir talep tarihinin ve evrakların şirkete ulaşma tarihinin bilgi işlem sisteminde kayıtlı olması gerekir.
+
+(5) Dosyaya ilişkin genel açıklamada dosyanın tazminat ödemesi ile sonuçlanıp sonuçlanmadığı, dosyanın henüz sonuçlandırılmamış olması hâlinde buna ilişkin gerekçe ile tazminat talebinin reddedilmesi hâlinde ret nedenleri belirtilir.
+
+(6) Hasar dosyası kapsamındaki talep ve şikâyetler; incelemeyi gerçekleştiren personel, inceleme sonucu ve başvuru sahibine yapılan bilgilendirmenin tarihi dâhil olmak üzere, ilgili dosyayla ilişkilendirilerek bilgi işlem sisteminde kayıt altına alınır.
+
+ÜÇÜNCÜ BÖLÜM
+
+Hasar ve Tazminat Ödeme Süreci
+
+Hasar ihbarının alınması
+
+MADDE 8 –
+
+[Korpus notu: Bu madde, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Şirket, hasar ihbarının zamanında ve eksiksiz alınmasını teminen gerekli bilgi işlem altyapısını kurmak ve yeterli sayıda personel bulundurmakla yükümlüdür.
+
+(2) Şirket, hasar ihbarının alınması akabinde yapılması gereken işlemler hakkında başvuru sahiplerine bilgi verilmesi amacıyla, 7/24 kesintisiz şekilde ulaşılabilir bir çağrı merkezi oluşturmak zorundadır. Çağrı merkezi hizmetinin, şirket bünyesinde oluşturulan bir birim aracılığıyla sunulması veya dışarıdan hizmet alımı yoluyla yürütülmesi mümkündür.
+
+(3) Çağrı merkezi hizmetinin uluslararası standartlara uygun şekilde sunulması ve kesintisiz erişilebilirliğinin sağlanması gerekmekte olup hizmette meydana gelen kesintilerden kaynaklanan zarardan şirket sorumludur.
+
+(4) Şirket, hasar ihbarlarının çağrı merkezi, kurumsal internet sitesi, elektronik posta, posta ve bu nitelikteki diğer iletişim araçları veya Merkez nezdinde kurulan ortak ihbar platformları üzerinden gerçekleştirilebilmesi için gerekli altyapıyı sağlar.
+
+(5) Hasar ihbarı başvuru sahibi veya sigorta sözleşmesinden menfaat sağlayan kişiler tarafından şirkete doğrudan veya acenteleri aracılığıyla yapılabilir. İhbarın acenteye yapılması halinde, acente ihbara ilişkin bilgi ve belgeleri aynı gün içerisinde şirketlere iletir.
+
+(6) Hasar ihbarını alan veya hasar ile ilgili bilgi sahibi olan kişi veya kuruluşlar, hasara ilişkin temin ettikleri veya öğrendikleri bilgi ve belgeleri Kanunda bulunan sır saklama yükümlülüğü kapsamında, kanunen açıkça yetkili kılınan mercilerden başkasına açıklayamaz, kendilerinin veya başkalarının yararlarına kullanamaz. Söz konusu sır saklama yükümlülüğüne uymayan kişi veya kuruluşlar için Kanunda belirtilen müeyyideler uygulanır.
+
+(7) Hasar ihbarı sırasında, başvuru sahibinin ve hak sahibinin adı, soyadı, tüzel kişi ise kuruluş adı veya ticaret ünvanı, iletişim bilgileri ile gerçekleşen riske ilişkin bilgiler alınır. İhbarın bu kişiler dışındaki kişiler tarafından yapılması hâlinde, ihbarı yapan kişinin adı, soyadı, tüzel kişi ise kuruluş adı veya ticaret ünvanı, iletişim bilgileri ve hasarla bağlantısına ilişkin bilgiler de alınır.
+
+(8) Hasar ihbarının alınması sırasında, hak sahibine ait mobil veya sabit telefon bilgilerini içeren iletişim bilgilerinin doğruluğu şirket tarafından teyit edilir.
+
+(9) Hasar ihbarının alınması sırasında veya ihbarın alınmasını müteakip yapılacak ilk bilgilendirme kapsamında başvuru sahibine; kaza tespit tutanağının tutulması, kusur oranlarının tespiti, ekspertiz işlemleri, tahmini onarım süresi, araç hasarı ile birlikte şartların oluşması halinde değer kaybı hesaplamasının da yapılabileceği ile tazminat alacağının Kanunun ek 6 ncı maddesinde sayılanlar haricinde yetkisiz kişilerce takip ve tahsil edilemeyeceği hususlarında bilgilendirme yapılır.
+
+(10) Çağrı merkezi üzerinden alınan ihbarlarda, 24/3/2016 tarihli ve 6698 sayılı Kişisel Verilerin Korunması Kanununa uygun olmak kaydıyla ses kaydı alınır; bu kayıtlar poliçe numarası, dosya numarası, arayan kişinin adı, soyadı ve telefon numarası ile ilişkilendirilerek saklanır. Ses kayıtlarının ihtilaf hâlinde ispata elverişli nitelikte olması esastır.
+
+Dosya açılması
+
+MADDE 9 –
+
+(1) Şirkete intikal eden hasar ihbarları için en geç ihbarın yapıldığı günü takip eden ilk iş günü içinde, Merkezden alınan referans numarası ile hasar dosyası açılır. Oluşturulan hasar dosya numarası başvuru sahibine bildirilir.
+
+Bilgi ve belge talebi
+
+MADDE 10 –
+
+[Korpus notu: Bu maddenin ikinci ve dördüncü fıkraları, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) İlgili mevzuattaki hükümler saklı kalmak kaydıyla hasarın ve tazminatın tespiti ve ödenmesi için gerekli olan belgeler, ihbarın yapılması sırasında veya en geç ihbarı izleyen iş günü içerisinde başvuru sahibine yazılı olarak veya kalıcı veri saklayıcısı aracılığıyla bildirilir. Şirket, söz konusu bildirimin süresi içerisinde yapıldığını ve başvuru sahibine gönderildiğini ispatla yükümlüdür.
+
+(2) Şirket birinci fıkra kapsamındaki bilgi ve belgeleri ek bir ihtiyaç doğmadıkça ilk talebinde ve topluca istemekle yükümlüdür. İlave bilgi ve belgeye ihtiyaç duyulması halinde, belgenin sonradan talep edilmesine ilişkin gerekçe bilgi işlem sisteminde kayıt altına alınır. Bilgi ve belge taleplerinin zamana yayılması suretiyle tazminat ödemesinin geciktirilmesi iyiniyet kurallarına aykırılık olarak değerlendirilir.
+
+(3) Şirket tazminatın tespiti, değerlendirilmesi ve ödenmesi için gerekli olan belgeler ile tazminat talebinin sigorta suistimaline konu olup olmadığının tespitine yönelik belgeler dışında başvuru sahibinden bilgi ve belge talep edemez. Şirketin hasar ve tazminat ödemesiyle yahut sigorta suistimali incelemesiyle ilgisi bulunmayan bilgi ve belgeleri talep etmesi nedeniyle tazminat ödemesinin geciktirilmesi iyiniyet kurallarına aykırılık olarak değerlendirilir.
+
+(4) Şirket temin edilen bilgi ve belgelerden hasar ve tazminatın tespitine yönelik olanları eş zamanlı olarak bilgi işlem altyapısı üzerinden ilgili eksperin veya bedeni zararlar kapsamında ilgili aktüer ve yardımcı aktüerin erişimine açar.
+
+(5) Başvuru sahibinin hasar dosyasında mevcut olan belgelere ilişkin talepte bulunması hâlinde, 6698 sayılı Kanun hükümlerine uygun olmak kaydıyla, hasar dosyasına ilişkin şirket içi değerlendirmeler ve sigorta suistimali incelemesine konu olan belgeler hariç, söz konusu belgelerin bir örneği başvuru veya hak sahibine en geç takip eden iş günü içerisinde verilir; ancak hasar dosyasına ilişkin sigorta suistimali incelemesine konu olan belgeler, belge paylaşımı kapsamı dışında tutulur.
+
+(6) Şirket tarafından gerekli bilgi ve belgelerin talep edilmemesi nedeniyle tazminat ödemesinin geciktirilmesi iyiniyet kurallarına aykırılık olarak değerlendirilir.
+
+Muallak tazminat karşılığı ayrılması
+
+MADDE 11 –
+
+(1) Şirket tarafından hasar ihbarının alınmasını müteakip tazminat tutarının kesin olarak tespit edilebilmesi hâlinde tespit edilen tutar üzerinden, kesin olarak tespit edilememesi hâlinde ise ilgili branş ve teminat türü itibarıyla geçmiş dönem hasar istatistiklerine dayalı en iyi tahmin üzerinden ilgili mevzuat hükümleri çerçevesinde muallak tazminat kaydı oluşturulur.
+
+Hasar ve tazminatın tespiti
+
+MADDE 12 –
+
+[Korpus notu: Bu maddenin üçüncü fıkrası, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Hasar ihbarını müteakip yapılacak değerlendirme sonrasında, ilgili mevzuat hükümleri kapsamında eksper ataması yapılır.
+
+(2) İlgili mevzuat kapsamında, eksper atama zorunluluğu bulunmayan hasarlar için eksper ataması yapılıp yapılmayacağına ilişkin kriterler; branş, hasarın tutarı, nedeni, ihbarın kaynağı ve benzeri hususlar dikkate alınmak suretiyle şirket yönetim kurulu tarafından belirlenir.
+
+(3) Eksper raporu iki bölümden oluşur. İlk bölümde, mutabakatlı kıymet tespiti, ön ekspertiz, hasar nedeni ve kapsamının tespiti, tazminat tutarı bulunur. İkinci bölümde, onarım sürecinin gözetimi kapsamında kullanılan parçaların ilgili mevzuatta belirtilen nitelikte olup olmadığı ve onarımın uygun şekilde gerçekleştirilip gerçekleştirilmediği hususlarına yer verilir.
+
+(4) Üçüncü fıkra kapsamında, eksper raporunda, onarımın uygun şekilde gerçekleştirilmediği veya kullanılan parçaların ilgili mevzuatta belirtilen nitelikte olmadığı hususlarının bulunması halinde, sorumlular hakkında ilgili mevzuatta yer alan müeyyideler saklı kalmak üzere, şirket tespit edilen aykırılıkların giderilmesi ve onarımın eksper raporuna uygun hale getirilmesi için gerekli tedbirleri alır.
+
+(5) Eksperler, belge temini ve takibi, parça tedarik sürecinin yürütülmesi ve benzeri nitelikteki operasyonel işlerde bulunamaz.
+
+(6) Destekten yoksun kalma tazminatı ile sakatlanma tazminatına ilişkin hesaplamalar 15/8/2007 tarihli ve 26614 sayılı Resmî Gazete’de yayımlanan Aktüerler Yönetmeliği kapsamında, Kurum nezdinde tutulan sicile kayıtlı aktüerler ve listeye kayıtlı yardımcı aktüerler tarafından yapılır.
+
+Parça tedariki
+
+MADDE 13 –
+
+[Korpus notu: Bu maddenin birinci, ikinci ve üçüncü fıkraları, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Parça tedarikinin şirket tarafından sağlandığı hasar dosyalarında, şirket tarafından, tedarik sürecinin zamanında, tedarik edilen parçanın niteliğine uygun ve izlenebilir şekilde yürütülmesini teminen gerekli tedbirler alınır.
+
+(2) Parça tedarik talebi, sevk, teslim, iade, değişim, iptal ve gecikme dâhil olmak üzere tedarik sürecine ilişkin işlem adımları, şirket kayıtlarından dosya bazında izlenebilir şekilde kayıt altına alınır.
+
+(3) Tedarik sürecine ilişkin kayıtlarda işlem tarihi, işlemi gerçekleştiren kişi veya birim, tedarikçi bilgisi ve parçaya ilişkin bilgiler yer alır.
+
+(4) İlgili mevzuat kapsamında eşdeğer parça kullanılması halinde Sanayi ve Teknoloji Bakanlığı tarafından belirlenen usul ve esaslara göre orijinale eşdeğerliği belgelendirilmiş parçaların kullanılması zorunludur.
+
+(5) İlgili mevzuat kapsamında yeniden kullanılabilir parça kullanılması halinde Çevre, Şehircilik ve İklim Değişikliği Bakanlığı tarafından belirlenen usul ve esaslara göre yeniden kullanılabilirliği belgelendirilmiş parçaların kullanılması zorunludur.
+
+(6) Onarımın anlaşmalı kuruluşlar dışında yapılmasına rağmen parça tedarikinin şirket tarafından sağlandığı hâllerde aslına uygun parça kullanılması ile parçanın makul bir sürede tedarik edilmesinden şirket sorumludur.
+
+(7) Şirket, zararın doğmasına veya artmasına kusuruyla neden olan servis, anlaşmalı kuruluş, parça tedarikçisi veya diğer ilgililere genel hükümlere göre rücu edebilir.
+
+Dosyanın tamamlanması ve değerlendirme
+
+MADDE 14 –
+
+[Korpus notu: Bu maddenin ikinci fıkrası, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Tazminat değerlendirme sürecinde gereken tüm bilgi ve belgeler ile varsa ödenecek tazminat tutarını tespit amacıyla düzenlenen eksper raporunun veya aktüeryal hesaplama raporunun şirkete ulaşma tarihi dosya tamamlanma tarihi olarak kabul edilir.
+
+(2) Dosyanın tamamlanmasını müteakip, şirket ilgili mevzuatta öngörülen süreler içerisinde dosya hakkında değerlendirme yaparak tazminat ödemesi yapılıp yapılmayacağına karar verir. Dosya hakkında verilen nihai kararın tarihi ile karar gerekçesi, bilgi işlem sisteminde kayıt altına alınır.
+
+(3) Dosyanın tamamlanmasına rağmen ilgili mevzuatta öngörülen süreler içinde değerlendirme yapılmaması suretiyle tazminat ödemesinin geciktirilmesi iyiniyet kurallarına aykırılık olarak değerlendirilir.
+
+Tazminatın ödenmesi
+
+MADDE 15 –
+
+[Korpus notu: Bu maddenin üçüncü fıkrası, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) 13/1/2011 tarihli ve 6102 sayılı Türk Ticaret Kanununun 1427 nci maddesi çerçevesinde, meydana gelen zarar şirket tarafından nakden tazmin edilir. Ancak sözleşmede aynen tazmine ilişkin hüküm bulunması hâlinde, maddi hasara konu malın veya parçanın hasar öncesi durumuna getirilmesini teminen onarım yoluyla tazmin sağlanabilir.
+
+(2) Gerçek zararın giderilmesi ilkesi kapsamında nakit tazminat KDV dâhil tutar üzerinden ödenir.
+
+(3) Tazminatın nakden ödenmesi halinde ödemenin tek seferde yapılması esastır. Ancak işin niteliği veya zorunlu hâllerin varlığı durumunda tazminat kısmi ödemeler şeklinde yapılabilir. Tazminat ödemesinin kısmi ödemeler şeklinde yapılması durumunda her bir ödeme tarihi bilgi işlem sisteminde kayıt altına alınır.
+
+(4) Tazminat tutarında kanun, ilgili mevzuat veya sözleşme hükümlerine uygun olarak indirim yapılması durumunda, indirimin gerekçeleri ile hukuki dayanakları dosyada belirtilir ve bu durum hak sahibine yazılı olarak veya kalıcı veri saklayıcısı aracılığıyla bildirilir.
+
+(5) Tazminat ödemesi hak sahibine ve ilgili mevzuat kapsamında yetkili kişi ve kuruluşlar dışındakilere yapılmaz.
+
+(6) Tazminat, poliçe limitleri dahilinde doğrudan şirket tarafından ödenir. Şirket tazminatın tamamının veya bir kısmının rücu borçlusu, sovtaj firması veya diğer kişi ve kuruluşlardan talep edilmesi hususunda hak sahibini yönlendiremez; hak sahibini tespit edilen tazminat tutarından daha düşük bir bedeli kabul etmeye zorlayamaz.
+
+Tazminat ödemesinin geciktirilmesine ilişkin hususlar
+
+MADDE 16 –
+
+(1) Tazminat ilgili sigorta branşı itibarıyla yürürlükte bulunan mevzuatta öngörülen süreler içerisinde ödenir.
+
+(2) Şirketler hasar dosyasına ilişkin inceleme ve değerlendirme süreçlerini iyiniyet kurallarına aykırı şekilde yürüterek sigorta tazminatının ödenmesini geciktiremez.
+
+(3) Tazminatın mevzuatta öngörülen süreler geçtikten sonra ödenmesi halinde, gecikmenin iyiniyet kurallarına aykırılık teşkil edip etmediği; gecikmenin nedeni ve süresi ile şirketin tazminat ödeme sürecindeki tutum ve davranışları birlikte değerlendirilerek tespit edilir.
+
+(4) Hasar dosyasına ilişkin teknik inceleme, değerlendirme, onay veya ödeme süreçlerinin reasürör nezdinde yürütülmesi ya da reasürör görüşüne başvurulması, sigorta şirketinin hak sahiplerine karşı ilgili mevzuat ve sigorta sözleşmesinden doğan yükümlülüklerini ortadan kaldırmaz. Bu süreçler gerekçe gösterilerek hasar dosyasının sonuçlandırılması veya hak sahiplerine yapılacak ödeme, ilgili mevzuatta öngörülen süreleri aşacak şekilde geciktirilemez.
+
+Tazminat talebinin reddi
+
+MADDE 17 –
+
+[Korpus notu: Bu maddenin ikinci ve üçüncü fıkraları, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Yapılan inceleme sonucunda tazminat talebinin reddine karar verilmesi hâlinde; ret nedenleri, hukuki dayanakları ve kullanılabilecek yasal haklar açıkça belirtilmek suretiyle başvuru sahipleri en kısa sürede yazılı olarak veya kalıcı veri saklayıcısı aracılığıyla bilgilendirilir.
+
+(2) Şirket ret gerekçesini, ret tarihini ve ilgililere yapılan bildirimin tarihini bilgi işlem sistemine kaydeder.
+
+(3) Ret gerekçelerinin asgari olarak aşağıdaki başlıklar itibarıyla bilgi işlem sisteminde kayıt altına alınması zorunludur:
+
+a) Kaza tespit tutanağının geçersiz olması.
+
+b) Talebin teminat kapsamında bulunmaması.
+
+c) Poliçe teminat limitinin aşılmış olması.
+
+ç) Hasar tarihinde geçerli bir poliçenin bulunmaması.
+
+d) İşletenin kusurunun bulunmaması.
+
+e) Talebin genel veya özel şartlara aykırı olması.
+
+f) Poliçe priminin ödenmemiş olması nedeniyle poliçe teminatının yürürlükte olmaması.
+
+g) Mükerrer tazminat talebinde bulunulmuş olması.
+
+ğ) Sigorta sahteciliği tespiti yapılması.
+
+h) Yanlış poliçe üzerinden başvuru yapılması.
+
+ı) Beyan yükümlülüğünün ihlali.
+
+i) Hakkın zamanaşımına uğraması.
+
+j) Hesaplanan tazminatın muafiyet kapsamında olması.
+
+(4) Reddedilerek kapatılmış bir hasar dosyasına ilişkin olarak başvuru sahibi tarafından dosyanın yeniden incelenmesini gerektirecek nitelikte ek belge sunulması veya mahkemeye ya da tahkime başvurulması hâllerinde, dosya yeniden açılarak önceki dosya numarası üzerinden takip edilir.
+
+Dosyanın kapatılması
+
+MADDE 18 –
+
+[Korpus notu: Bu maddenin ikinci fıkrası, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Açılan dosyalar tazminatın ödenmesi, talebin reddedilmesi, zamanaşımına uğraması veya başvuru sahibinden talebinden vazgeçtiğine dair alınacak yazılı beyana istinaden kapatılabilir. Başvuru sahibinin talebinden vazgeçtiğine ilişkin beyanın kalıcı veri saklayıcısı aracılığıyla alınması mümkündür.
+
+(2) Dosyanın kapatılması bilgi işlem sistemine açık ve gerekçeli şekilde kaydedilir. Kapatma gerekçesine ispat teşkil eden belge türü bilgi işlem sisteminde kayıt altına alınır.
+
+Takip edilmeyen dosyalar
+
+MADDE 19 –
+
+(1) Eksik veya hatalı belge nedeniyle dosyanın değerlendirilememesi hâlinde, eksik veya hatalı olan belgeler başvuru sahibinin bildirdiği iletişim bilgileri üzerinden ilk bildirim dâhil en az dört kez talep edilir; bildirimler arasında en az on beş gün bulunur. Bildirimlere rağmen başvuru sahibinden geri dönüş alınamayan dosyalar, takip edilmeyen dosya olarak izlenir. Takip edilmeyen dosyalarda zamanaşımı süresi dolana kadar başvuru sahibine en az altı ayda bir bildirim yapılır.
+
+(2) Şirket tarafından başvuru sahibinin iletişim adresine belirli bir süre içerisinde gerekli işlemlerin tamamlanmaması hâlinde dosyanın kapatılacağına ilişkin bildirim gönderilmesi dosyanın kapatılmasına gerekçe teşkil etmez.
+
+Ağır ve tam hasar işlemleri
+
+MADDE 20 –
+
+[Korpus notu: Bu maddenin yedinci ve sekizinci fıkraları, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Hasarlı aracın tam hasarlı veya ağır hasarlı olduğunun tespitine esas teşkil edecek rapor eksper tarafından düzenlenir.
+
+(2) Poliçe ve ilgili mevzuat hükümleri saklı kalmak kaydıyla, şirket, onarımı mümkün olmayan aracın hasar tarihi itibarıyla rayiç değerini tazmin etmekle yükümlüdür.
+
+(3) Hak sahibi tam veya ağır hasarlı malın kendisine bırakılmasını veya bu mala ilişkin satış, ihale ya da sovtaj işlemlerini yürütmeye zorlanamaz.
+
+(4) Hak sahibinin aracın hasarlı haliyle kendisine terk edilmesine onay vermesi halinde aracın hasar tarihindeki rayiç değeri ile sovtaj değeri arasındaki tutar aşağıdaki esaslar çerçevesinde ödenir:
+
+a) Karayolları motorlu araçlar zorunlu mali sorumluluk sigortasında poliçe limitleri dahilinde ödenir.
+
+b) Motorlu kara taşıtları ihtiyari mali sorumluluk sigortasında, karayolları motorlu araçlar zorunlu mali sorumluluk sigortası limitlerinin üzerindeki kısım poliçe limitleri dahilinde ödenir.
+
+c) Kara araçları kasko sigortasında söz konusu tutarın tamamı ödenir.
+
+(5) Tam hasarlı aracın şirketin uhdesinde kalması halinde aracın mülkiyeti, tazminat tutarının ödenmesini müteakip şirkete geçer.
+
+(6) Tazminatın ödenmesi, kullanılamaz hale gelen aracın satılması veya ihale süreçlerinin tamamlanması şartına bağlanamaz.
+
+(7) Tam veya ağır hasarlı aracın ihale veya ihale dışı yöntemlerle satışına ilişkin tüm işlemler ve alınan teklifler bilgi işlem sisteminde kayıt altına alınır.
+
+(8) Tam veya ağır hasarlı aracın, şirket tarafından veya şirket adına satış işlemlerini yürütmekle yetkilendirilmiş kişi ya da kuruluşlar eliyle ihale yoluyla satılması hâlinde; ihale şartları ihale tarihinden önce katılımcıların yeterli şekilde bilgilendirilmesini teminen, şirketin kurumsal internet sitesinde açıkça ilan edilir.
+
+(9) İhale işlemlerinin şirket dışındaki kuruluşlar tarafından gerçekleştirilmesi halinde hak sahibi, ihale işlemlerini yürüten kuruluşa herhangi bir hizmet bedeli, komisyon veya benzeri ad altında ödeme yapmaya zorlanamaz.
+
+(10) Şirket tam ve ağır hasarlı araçları, emsallerine göre düşük bedellerle; şirket ortaklarına, yöneticilerine, çalışanlarına, acentelerine, birlikte çalıştığı brokerlere veya eksperlere ya da bunların ikinci dereceye kadar kan ve kayın hısımlarına devredemez, satamaz veya satışlarına aracılık edemez.
+
+Rücu işlemleri
+
+MADDE 21 –
+
+[Korpus notu: Bu maddenin birinci fıkrası, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Şirket hasar ödemesinin yapılmasını müteakip, diğer sigorta şirketleri ile üçüncü kişilere karşı yöneltebileceği ve kendisine yöneltilen rücu taleplerini dosya bazında bilgi işlem sistemi üzerinden takip eder. Şirket, sigorta şirketlerine yönelteceği rücu taleplerine ilişkin olarak karşılıklı usul ve esasların belirlenmesi amacıyla protokol düzenleyebilir.
+
+(2) Rücu taleplerine ilişkin iş ve işlemlerin şirket tarafından yürütülmesi esastır. Şirket, rücu işlemlerinin takibi ve tahsili amacıyla dış hizmet alımı yapabilir. Dış hizmet alımı, şirketin rücu sürecine ilişkin sorumluluğunu ortadan kaldırmaz.
+
+(3) Rücu isteminin yöneltildiği taraftan şirketçe ödenen tazminat tutarı, buna ilişkin faiz, şirketçe üstlenilen belgelendirilebilir masraflar ile rücu talebinin tahsili amacıyla yasal yollara başvurulması hâlinde doğacak yargılama giderleri ve vekâlet ücreti dışında herhangi bir bedel talep edilemez. Rücu işlemlerinin takibi veya tahsili amacıyla hizmet alınan kişi ya da kuruluşlar, rücu muhatabından ücret, komisyon, hizmet bedeli veya benzeri ad altında ayrıca bedel talep edemez.
+
+(4) Katılım sigorta şirketleri bakımından rücu alacaklarının tahsili, katılım finans esaslarına uygun olarak gerçekleştirilir; bu kapsamda rücu alacağına katılım finans esaslarına aykırı herhangi bir ilave getiri uygulanamaz.
+
+Hasar işlemleri yönetiminin dışarıdan hizmet alımı yoluyla temini
+
+MADDE 22 –
+
+(1) Şirketlere hasar işlemlerinin yönetimine ilişkin hizmet sunan hasar yönetim şirketleri, 28/8/2015 tarihli ve 29459 sayılı Resmî Gazete’de yayımlanan Sigortacılık Destek Hizmetleri Hakkında Yönetmelik hükümleri çerçevesinde faaliyet gösterir.
+
+(2) Alınan hizmetin kesintisiz ve mevzuata uygun şekilde yürütülebilmesini teminen şirket; gerekli önlemleri almak, hizmetin ifasını sürekli olarak izlemek ve denetlemekle yükümlüdür.
+
+(3) Şirket ile hasar yönetim şirketi arasında akdedilecek sözleşmede; bilgi güvenliği, kişisel verilerin korunması, iş sürekliliği ve erişim yetkilerinin sınırlandırılmasına ilişkin hükümler asgari olarak yer alır.
+
+(4) Hizmetin sona ermesi, hasar yönetim şirketinin faaliyet izninin geçici olarak askıya alınması veya iptali hâllerinde hasar ve tazminat süreçlerinin kesintiye uğramaması amacıyla, şirketler iş sürekliliği ve geçiş planlarını hazır bulundurmakla ve gerektiğinde gecikmeksizin uygulamakla yükümlüdür.
+
+DÖRDÜNCÜ BÖLÜM
+
+Hasar ve Tazminat Ödeme İşlemlerinde Temel İlkeler ve Yükümlülükler
+
+Tazminat sürecine ilişkin temel ilkeler
+
+MADDE 23 –
+
+(1) Şirket tazminat tutarının doğru, tam ve süresi içinde belirlenebilmesini teminen gerekli her türlü özeni göstermekle yükümlüdür. Bu kapsamda, gerekli araştırma yapılmaksızın tazminat talebi reddedilemez.
+
+(2) Şirket eksper, bilirkişi, aktüer, hasar araştırmacısı ve benzeri kişi veya kuruluşların görevlerini tarafsızlık ve bağımsızlık ilkeleri çerçevesinde yerine getirebilmeleri için gerekli şartları sağlar ve bu kişilerin irade ve kanaatlerini etkileyebilecek her türlü tutum ve davranıştan kaçınır.
+
+(3) Tazminatın hesaplanması ve değerlendirilmesi süreçlerinde görev alan kişi ve kuruluşlar, görevlerini objektif kriterler çerçevesinde, tarafsızlık ve eşitlik ilkelerine uygun olarak yerine getirmekle yükümlüdür.
+
+(4) Şirket hasar ve tazminat talebine ilişkin sürecin önemli aşamaları hakkında başvuru sahibini veya ödemeye ilişkin aşamada hak sahibini yazılı olarak veya kalıcı veri saklayıcısı aracılığıyla bilgilendirir. Bu kapsamda asgari olarak hasar dosyasının açılması, bilgi ve belge talebi, eksper veya aktüeryal hesaplama raporunun düzenlenmesi, tazminatın ödenmesi veya talebin reddine karar verilmesi aşamalarında bilgilendirme yapılır. Başvuru sahibinden belge veya hak sahibinden onay beklenmesi hâlinde, bilgilendirmede bu hususa da yer verilir. Tazminat talebinin sonuçlandırılmasını geciktiren bir durumun ortaya çıkması hâlinde, gecikmenin nedeni ile sürecin hangi aşamada olduğu başvuru sahibine bildirilir.
+
+Tazminat sürecinin izlenmesi ve iyileştirilmesine ilişkin yükümlülükler
+
+MADDE 24 –
+
+[Korpus notu: Bu maddenin birinci fıkrası, 28 inci maddeye göre yayımı tarihinden (11/12/2026) 6 ay sonra yürürlüğe girer.]
+
+(1) Şirket hasar ve tazminat süreçlerinde gecikmeye yol açan işlemler ile mevzuata uygun yürütülmeyen işlemlerin tespit edilmesi, izlenmesi ve raporlanması amacıyla gerekli veri üretim ve raporlama altyapısını kurmak ve işletmekle yükümlüdür.
+
+(2) Birinci fıkra kapsamında tespit edilen işlemlerin nedenleri belirlenir ve gerekli düzeltici tedbirler alınır. Bu tespit ve tedbirler, benzer gecikme ve mevzuata aykırılıkların tekrarını önlemek amacıyla iç kontrol ve iç denetim faaliyetlerinde dikkate alınır.
+
+(3) Şirket hasar ve tazminat süreçlerinde sigorta suistimali risklerinin yönetilmesine yönelik yeterli kontrol, izleme ve değerlendirme mekanizmalarını kurmakla yükümlüdür. Şüpheli hasar taleplerine ilişkin gerekli inceleme yapılır ve sigorta suistimali niteliği taşıdığı değerlendirilen işlemler hakkında ilgili mercilere bildirimde bulunulur.
+
+Belgelerin saklanması
+
+MADDE 25 –
+
+(1) Şirket hasar ve tazminat süreçlerine ilişkin her türlü belge, kayıt ve yazışmayı talep edilmesi hâlinde yetkili mercilere ibraz edilebilecek şekilde, 6698 sayılı Kanun hükümlerine uygun olarak ve ceza ile dava zamanaşımı süreleri saklı kalmak kaydıyla en az on yıl süreyle muhafaza etmekle yükümlüdür.
+
+Bilgilerin gizliliği ve güvenliği
+
+MADDE 26 –
+
+(1) Şirketler ile eksperler, acenteler, bilirkişiler, aktüer ve yardımcı aktüerler, hasar araştırmacısı, hasar yönetim şirketleri ve bunların çalışanları, görevleri sırasında edindikleri her türlü bilgiyi, görevleri sona ermiş olsa dahi Kanun ve diğer özel kanunlar uyarınca yetkili merciler dışında hiçbir kişi veya kuruluşa açıklayamaz; bu bilgi ve belgeleri üçüncü kişilerle paylaşamaz, kendilerinin veya başkalarının yararına kullanamaz.
+
+BEŞİNCİ BÖLÜM
+
+Çeşitli ve Son Hükümler
+
+Yetki
+
+MADDE 27 –
+
+(1) Bu Yönetmeliğin uygulanmasına ilişkin usul ve esaslar Kurum tarafından belirlenir.
+
+Yürürlük
+
+MADDE 28 –
+
+(1) Bu Yönetmeliğin;
+
+a) 5 inci, 6 ncı, 7 nci, 8 inci maddeleri ile 10 uncu maddesinin ikinci ve dördüncü fıkraları, 12 nci maddesinin üçüncü fıkrası, 13 üncü maddesinin birinci, ikinci ve üçüncü fıkraları, 14 üncü maddesinin ikinci fıkrası, 15 inci maddesinin üçüncü fıkrası, 17 nci maddesinin ikinci ve üçüncü fıkraları, 18 inci maddesinin ikinci fıkrası, 20 nci maddesinin yedinci ve sekizinci fıkraları, 21 inci maddesinin birinci fıkrası ve 24 üncü maddesinin birinci fıkrası yayımı tarihinden 6 ay sonra,
+
+b) Diğer hükümleri yayımı tarihinde,
+
+yürürlüğe girer.
+
+Yürütme
+
+MADDE 29 –
+
+(1) Bu Yönetmelik hükümlerini Sigortacılık ve Özel Emeklilik Düzenleme ve Denetleme Kurumu Başkanı yürütür.
+
+Yönetmeliğin Yayımlandığı Resmî Gazete’nin
+
+Tarihi
+
+Sayısı
+
+11/12/2026
+
+33457

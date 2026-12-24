@@ -6,18 +6,24 @@
   "domain": "regulation_reporting",
   "kind": "official",
   "input_path": "data/official/mevzuat/mevzuat_reg_11443.txt",
-  "input_sha256": "c3f126607d4d526a23a51fcc42946a67953d6e4fda600078e12914e4d345666c",
-  "version": "mevzuat.gov.tr konsolide metin, erişim 2026-10-18 (html sha256 4da28734e5bc2069)",
-  "effective_from": "2026-10-18",
+  "input_sha256": "72c6c10cd8977e57130dfb21a49a36c296583a1f3d21cdb9550b90e2939fdde2",
+  "version": "mevzuat.gov.tr konsolide metin, erişim 2026-10-18 (html sha256 4da28734e5bc2069) + RG 16/12/2026-33462 değişikliği işlendi (erişim 2026-12-24)",
+  "effective_from": "2026-12-24",
   "effective_until": null,
   "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=11443&MevzuatTur=7&MevzuatTertip=5",
   "chunk_chars": 2000,
   "material_review": {
     "status": "approved",
-    "reviewed_by": "afsharid",
-    "reviewed_at": "2026-10-18T12:23:17+03:00",
-    "evidence_path": "artifacts/reviews/evidence/mevzuat-material-review-001.json",
-    "evidence_sha256": "5ad31ada54ef6a41fa289d6c6112ed19cdfa1200a93016064225f6944df3a71a",
+    "reviewed_by": "yz:claude-opus-5-6",
+    "reviewed_at": "2026-12-24T14:19:00Z",
+    "evidence_path": "artifacts/reviews/evidence/mevzuat-material-review-004.json",
+    "evidence_sha256": "5c3329c5cb3b72ddf9c43f12e287fa3c7f9d4157cca15ed703b062ca6e3fe80f",
     "no_personal_data": true
+  },
+  "provenance_note": {
+    "accessed_at": "2026-12-24T14:19:00Z",
+    "official_status": "Resmî Gazete değişikliği işlenmiş çalışma kopyası; resmî konsolide metinle karşılaştırılmadı",
+    "amendment_url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261216-3.htm",
+    "amendment_effective": "16/12/2026"
   }
 }
