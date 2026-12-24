@@ -757,7 +757,7 @@ class KanuniFaizTest(unittest.TestCase):
             {"baslangic": "2024-01-01", "bitis": "2024-06-01", "yillik_faiz_orani": "0.09"},
             {"baslangic": "2024-06-01", "bitis": "2026-07-31", "yillik_faiz_orani": "0.24"},
             {"baslangic": "2026-07-31", "bitis": "2027-01-01", "yillik_faiz_orani": "0.31"}]}])
-        # 152 gün %9 + 790 gün %24 + 154 gün %31 = 3747,95 + 51945,21 + 13079,45
+        # 152 gün %9 + 790 gün %24 + 154 gün %31 = 68772,60 (toplam bir kez yuvarlanır; dilimlerin yuvarlanmış toplamı 1 kuruş fazladır)
         self.assertEqual(auto["toplam_faiz"], "68772.60")
         self.assertEqual(auto["toplam_faiz"], manual["toplam_faiz"])
         self.assertEqual([(s["baslangic"], s["gun"], s["yillik_faiz_orani"]) for s in auto["odemeler"][0]["dilimler"]],

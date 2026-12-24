@@ -39,7 +39,7 @@ SOURCES = {
     "asgari": "ÇSGB asgari ücret tablosu, data/tables/asgari_ucret.json; karar tarihine en yakın bilinen asgari ücret (4. HD: 1139546000)",
     "ayim": "AYİM tablosu, data/tables/ayim_evlenme_ihtimali.json; 18 yaş altı her çocuk için 5 puan indirim (4. HD: 920837400; 17. HD: 453879800, 470876100)",
     "faiz_guncelleme": "3095 s. Kanun m.3 ve TBK m.121: kısmi ödemeler hesap tarihine kadar basit faizle güncellenir, bileşik faiz yürütülmez",
-    "kanuni_faiz": "Kanuni faiz oranları, data/tables/kanuni_faiz.json (3095 s. Kanun m.1; Resmî Gazete ve TCMB)",
+    "kanuni_faiz": "Kanuni faiz oranları, data/tables/kanuni_faiz.json (3095 s. Kanun m.1; Resmî Gazete ve TCMB; YZ incelemesi, insan uzman onayı yok)",
     "garame": "2918 s. KTK m.96 ve 6102 s. TTK m.1427: zararlar toplamı kaza başı teminat limitini aşarsa limit hak sahiplerine alacakları oranında (garame) paylaştırılır",
 }
 AGI_END = date(2022, 1, 1)  # 7349 s. Kanun: 2022'den itibaren asgari geçim indirimi yok
