@@ -1,0 +1,152 @@
+{
+ "name": "Kanuni faiz oranları — 3095 s. Kanun m.1, 1.1.2000–31.12.2026",
+ "unit": "yıllık oran (0.24 = %24)",
+ "source": "Resmî Gazete (4489, 5335 ve 7589 s. Kanunlar; 2005/9831 s. BKK; 8485 s. CB Kararı) ve TCMB 'Reeskont ve Avans Faiz Oranları' tablosu",
+ "accessed": "2026-12-24",
+ "fields": {
+  "baslangic": "oranın ilk günü",
+  "bitis": "oranın son günü (dahil)",
+  "reeskont_tarihi": "oranın dayandığı TCMB reeskont oranının günü; oranı doğrudan kanun ya da karar belirlediyse null"
+ },
+ "verification": [
+  "Kanun ve karar metinleri Resmî Gazete'den, reeskont oranları TCMB tablosundan okundu (YZ incelemesi, insan uzman değil; 2026-12-24).",
+  "2000–2004 ve 2026 satırları 31 Aralık / 30 Haziran (5 puan) kuralıyla TCMB tablosundan hesaplandı; dönemlerde boşluk ve çakışma yok.",
+  "2006–2024 arasında oranı değiştiren başka karar taranmadı; 3095 s. Kanunun değişiklik listesinde bu arada yalnız KHK/700 (2018) var."
+ ],
+ "missing": [
+  "2000 öncesi: 1998–1999 oranını belirleyen Bakanlar Kurulu kararının resmî metni bulunamadı; bu dönemler eklenmedi.",
+  "1.1.2027 ve sonrası: oran 31.12.2026 günü uygulanan reeskont oranına bağlıdır; o gün gelmeden satır eklenmez."
+ ],
+ "rows": [
+  {
+   "baslangic": "2000-01-01",
+   "bitis": "2000-12-31",
+   "yillik_faiz_orani": "0.60",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 31.12.1999 TCMB reeskont oranı %60",
+   "reeskont_tarihi": "1999-12-31",
+   "reeskont_orani": "0.60",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2001-01-01",
+   "bitis": "2001-12-31",
+   "yillik_faiz_orani": "0.60",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 31.12.2000 TCMB reeskont oranı %60",
+   "reeskont_tarihi": "2000-12-31",
+   "reeskont_orani": "0.60",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2002-01-01",
+   "bitis": "2002-06-30",
+   "yillik_faiz_orani": "0.60",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 31.12.2001 TCMB reeskont oranı %60",
+   "reeskont_tarihi": "2001-12-31",
+   "reeskont_orani": "0.60",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2002-07-01",
+   "bitis": "2002-12-31",
+   "yillik_faiz_orani": "0.55",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 30.6.2002 TCMB reeskont oranı %55 (31 Aralık'a göre 5 puan fark)",
+   "reeskont_tarihi": "2002-06-30",
+   "reeskont_orani": "0.55",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2003-01-01",
+   "bitis": "2003-06-30",
+   "yillik_faiz_orani": "0.55",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 31.12.2002 TCMB reeskont oranı %55",
+   "reeskont_tarihi": "2002-12-31",
+   "reeskont_orani": "0.55",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2003-07-01",
+   "bitis": "2003-12-31",
+   "yillik_faiz_orani": "0.50",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 30.6.2003 TCMB reeskont oranı %50 (31 Aralık'a göre 5 puan fark)",
+   "reeskont_tarihi": "2003-06-30",
+   "reeskont_orani": "0.50",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2004-01-01",
+   "bitis": "2004-06-30",
+   "yillik_faiz_orani": "0.43",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 31.12.2003 TCMB reeskont oranı %43",
+   "reeskont_tarihi": "2003-12-31",
+   "reeskont_orani": "0.43",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2004-07-01",
+   "bitis": "2004-12-31",
+   "yillik_faiz_orani": "0.38",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 30.6.2004 TCMB reeskont oranı %38 (31 Aralık'a göre 5 puan fark)",
+   "reeskont_tarihi": "2004-06-30",
+   "reeskont_orani": "0.38",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2005-01-01",
+   "bitis": "2005-04-30",
+   "yillik_faiz_orani": "0.38",
+   "dayanak": "4489 s. Kanun m.1 (RG 18.12.1999/23910): 31.12.2004 TCMB reeskont oranı %38",
+   "reeskont_tarihi": "2004-12-31",
+   "reeskont_orani": "0.38",
+   "kaynak_url": "https://www.resmigazete.gov.tr/arsiv/23910.pdf",
+   "reeskont_kaynak_url": "https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Temel+Faaliyetler/Para+Politikasi/Reeskont+ve+Avans+Faiz+Oranlari"
+  },
+  {
+   "baslangic": "2005-05-01",
+   "bitis": "2005-12-31",
+   "yillik_faiz_orani": "0.12",
+   "dayanak": "5335 s. Kanun m.14 ve m.35/c (RG 27.4.2005/25798): yıllık %12, yayımını izleyen ayın başında yürürlükte",
+   "reeskont_tarihi": null,
+   "reeskont_orani": null,
+   "kaynak_url": "https://www.resmigazete.gov.tr/eskiler/2005/04/20050427-1.htm",
+   "reeskont_kaynak_url": null
+  },
+  {
+   "baslangic": "2006-01-01",
+   "bitis": "2024-05-31",
+   "yillik_faiz_orani": "0.09",
+   "dayanak": "2005/9831 s. Bakanlar Kurulu Kararı (RG 30.12.2005/26039): 1.1.2006'dan geçerli yıllık %9",
+   "reeskont_tarihi": null,
+   "reeskont_orani": null,
+   "kaynak_url": "https://www.resmigazete.gov.tr/eskiler/2005/12/20051230-3.htm",
+   "reeskont_kaynak_url": null
+  },
+  {
+   "baslangic": "2024-06-01",
+   "bitis": "2026-07-30",
+   "yillik_faiz_orani": "0.24",
+   "dayanak": "8485 s. Cumhurbaşkanı Kararı (RG 21.5.2024/32552): 1.6.2024'ten geçerli yıllık %24",
+   "reeskont_tarihi": null,
+   "reeskont_orani": null,
+   "kaynak_url": "https://www.resmigazete.gov.tr/eskiler/2024/05/20240521-23.pdf",
+   "reeskont_kaynak_url": null
+  },
+  {
+   "baslangic": "2026-07-31",
+   "bitis": "2026-12-31",
+   "yillik_faiz_orani": "0.31",
+   "dayanak": "7589 s. Kanun m.10 ve m.26 (RG 31.7.2026): 31.12.2025 TCMB reeskont oranı %38,75 × %80 = %31; 30.6.2026 oranı da %38,75",
+   "reeskont_tarihi": "2025-12-31",
+   "reeskont_orani": "0.3875",
+   "kaynak_url": "https://www.resmigazete.gov.tr/eskiler/2026/07/20260731-1.htm",
+   "reeskont_kaynak_url": "https://www.resmigazete.gov.tr/eskiler/2025/12/20251220-12.pdf"
+  }
+ ]
+}

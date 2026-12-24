@@ -101,6 +101,7 @@ _WAGE_YEARS = "2008–2027"
 _TABLES = {
     "asgari_ucret": (f"Aylık Asgari Ücret Tablosu ({_WAGE_YEARS})", "data/tables/asgari_ucret.json"),
     "ayim_evlenme_ihtimali": ("AYİM Dul Kadın Yeniden Evlenme İhtimali Tablosu", "data/tables/ayim_evlenme_ihtimali.json"),
+    "kanuni_faiz": ("Kanuni Faiz Oranları Tablosu (3095 s. Kanun m.1)", "data/tables/kanuni_faiz.json"),
     "trh2010_bakiye_omur": ("TRH 2010 Bakiye Ömür Tablosu", "data/tables/trh2010_bakiye_omur.json"),
 }
 
@@ -279,7 +280,8 @@ COMPENSATION_TOOLS = [
     {"name": "odeme_guncelle",
      "description": "Hesap tarihinden önce yapılan kısmi sigorta/sorumlu ödemelerini 3095 s. Kanun m.3 ve TBK m.121 uyarınca "
                     "basit faizle (bileşik faiz yürütmeden) hesap tarihine günceller. Tek oran (yillik_faiz_orani, ör. 0.09 veya 0.24) "
-                    "ya da çoklu oran dönemleri (oran_donemleri) alır. toplam_guncel is_goremezlik aracına, etiket_toplamlari ise "
+                    "ya da çoklu oran dönemleri (oran_donemleri) alır; kanuni_faiz=true ise dönemlik kanuni faiz oranlarını kaynaklı tablodan "
+                    "(1.1.2000–31.12.2026) kendisi uygular. toplam_guncel is_goremezlik aracına, etiket_toplamlari ise "
                     "destekten_yoksun_kalma aracının onceki_odemeler_guncel alanına doğrudan verilir.",
      "inputSchema": {"type": "object", "additionalProperties": False, "required": ["hesap_tarihi", "odemeler"],
                      "properties": {
@@ -291,7 +293,9 @@ COMPENSATION_TOOLS = [
                                  "etiket": {"type": ["string", "null"], "description": "Hak sahibi etiketi (ör. es, cocuk1)"},
                                  "odeme_tarihi": _DATE,
                                  "tutar": _MONEY,
-                                 "yillik_faiz_orani": {"type": ["number", "string", "null"], "description": "Yıllık basit faiz oranı (ör. %9 için 0.09, %24 için 0.24); oran_donemleri verilmediyse zorunlu"},
+                                 "yillik_faiz_orani": {"type": ["number", "string", "null"], "description": "Yıllık basit faiz oranı (ör. %9 için 0.09, %24 için 0.24); oran_donemleri ya da kanuni_faiz=true verilmediyse zorunlu"},
+                                 "kanuni_faiz": {"type": ["boolean", "null"], "description": "true: 3095 s. Kanun m.1 kanuni faiz oranları tablodan dönem dönem uygulanır; "
+                                                 "yillik_faiz_orani ve oran_donemleri verilmez. Ticari avans faizi için kullanmayın"},
                                  "oran_donemleri": {"type": ["array", "null"], "description": "[odeme_tarihi, hesap_tarihi) aralığını kaplayan dönemlik faiz oranları",
                                                     "items": {"type": "object", "additionalProperties": False,
                                                               "required": ["baslangic", "bitis", "yillik_faiz_orani"],
