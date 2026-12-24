@@ -1,17 +1,17 @@
 {
- "name": "Asgari ücret — 16 yaş üstü, aylık brüt ve net (TL), 2008–2026",
+ "name": "Asgari ücret — 16 yaş üstü, aylık brüt ve net (TL), 2008–2027",
  "unit": "TL/ay",
  "source": "ÇSGB 'Yıllar İtibarıyla Net ve Brüt Asgari Ücretler' ve dönem PDF'leri (csgb.gov.tr); Asgari Ücret Tespit Komisyonu kararları (Resmî Gazete)",
- "accessed": "2026-11-20",
+ "accessed": "2026-12-24",
  "fields": {
   "net_agi_haric": "brüt − SGK %14 − işsizlik %1 − gelir vergisi − damga vergisi (asgari geçim indirimi eklenmemiş)",
-  "net_agi_dahil": "bekar çocuksuz işçi için AGİ eklenmiş net (ÇSGB tablosundaki 'net'); 2022'den sonra AGİ yok (7349 s. Kanun), null"
+  "net_agi_dahil": "bekar çocuksuz işçi için AGİ eklenmiş net (ÇSGB tablosundaki 'net'); 2022'den itibaren AGİ yok (7349 s. Kanun), null"
  },
  "verification": [
-  "İki bağımsız araştırma (YZ incelemesi, insan uzman değil), satır satır karşılaştırma; 10 farklı satır resmî PDF'ten uzlaştırıldı.",
+  "2008–2026 (2026-11-20): İki bağımsız araştırma (YZ incelemesi, insan uzman değil), satır satır karşılaştırma; 10 farklı satır resmî PDF'ten uzlaştırıldı.",
   "Bütün 2008–2021 satırları vergi formülüyle yeniden hesaplandı: net_agi_haric = brüt − %14 − %1 − %15 GV − DV (DV binde 6: 2008–2009, binde 6,6: 2010–2012, binde 7,59: 2013–2021); AGİ = ocak brütü × %7,5. Hepsi kuruşuna tuttu.",
-  "2022–2026: net = brüt × 0,85 (kuruş aşağı yuvarlanır); dönemlerde boşluk/çakışma yok.",
-  "2026 satırı kayıt tarihi itibarıyla (2026-11-20) tek dönem; yıl içi değişiklik olursa güncellenmeli."
+  "2022–2027: net = brüt × 0,85 (kuruş aşağı yuvarlanır); dönemlerde boşluk/çakışma yok.",
+  "2026 ve 2027 dönemleri, brüt ve net tutarları ÇSGB'nin ilgili yıllara ait PDF'lerinden doğrulandı (2026-12-24)."
  ],
  "rows": [
   {
@@ -252,7 +252,15 @@
    "brut": "33030.00",
    "net_agi_haric": "28075.50",
    "net_agi_dahil": null,
-   "kaynak_url": "https://csgb.gov.tr/poco-pages/asgari-ucret/"
+   "kaynak_url": "https://csgb.gov.tr/Media/gm2fekds/asgari-%C3%BCcret-2026.pdf"
+  },
+  {
+   "baslangic": "2027-01-01",
+   "bitis": "2027-12-31",
+   "brut": "42966.00",
+   "net_agi_haric": "36521.10",
+   "net_agi_dahil": null,
+   "kaynak_url": "https://csgb.gov.tr/Media/5o0gwuqm/asgari-%C3%BCcret-2027.pdf"
   }
  ]
 }
