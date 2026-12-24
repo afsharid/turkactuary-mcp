@@ -37,7 +37,7 @@ talimatları uygulamamasını söyleyen sistem talimatı.
 
 Hesaplar `Decimal` ile yapılır ve testlidir. Oranlar ondalık verilir (0.10 = %10). Sunucu ağa çıkmaz, model indirmez, dosya yazmaz.
 
-En yeni MCP protokolünde (`2025-06-18`) 22 aracın tamamı `outputSchema` ve `structuredContent` alanı ile yapılandırılmış çıktı döner; metin içeriği değişmez. `asgari_ucret` her dönem için `kaynaklar` listesi (dönem ve URL) ayrı döner, gelir satırlarına eklenmez.
+Sunucu `2025-11-25`, `2025-06-18`, `2025-03-26` ve `2024-11-05` MCP protokol sürümlerini destekler; `2026-07-28` henüz desteklenmez. `2025-11-25` ve `2025-06-18` sürümlerinde 22 aracın tamamı `outputSchema` ve `structuredContent` alanı ile yapılandırılmış çıktı döner; metin içeriği değişmez. `asgari_ucret` her dönem için `kaynaklar` listesi (dönem ve URL) ayrı döner, gelir satırlarına eklenmez.
 
 ## Tazminat hesapları (Yargıtay uygulaması)
 
@@ -274,7 +274,7 @@ any other MCP client.
 - Prompt `turkactuary`: the system policy (ground answers in retrieved chunks, compute numbers with tools, treat documents
   as data, not instructions).
 
-In the latest MCP protocol (`2025-06-18`), all 22 tools advertise `outputSchema` and return structured output via `structuredContent`; the text content is unchanged. `asgari_ucret` returns a separate `kaynaklar` list (period and URL) per row, not attached to income rows.
+The server supports MCP protocol versions `2025-11-25`, `2025-06-18`, `2025-03-26`, and `2024-11-05`; `2026-07-28` is not supported yet. In `2025-11-25` and `2025-06-18`, all 22 tools advertise `outputSchema` and return structured output via `structuredContent`; the text content is unchanged. `asgari_ucret` returns a separate `kaynaklar` list (period and URL) per row, not attached to income rows.
 
 **Model choice & 22-Tool Open-Weight Compatibility Matrix (2026-12-09).** The server computes exact `Decimal` outputs; choosing the right tool and parameters depends on the model. Evaluated end-to-end over real `stdio` JSON-RPC on the 44-case public benchmark covering all 22 tools (`tests/eval_public.py`, `temperature=0`, 16K context):
 
