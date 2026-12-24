@@ -39,6 +39,7 @@ SOURCES = {
     "asgari": "ÇSGB asgari ücret tablosu, data/tables/asgari_ucret.json; karar tarihine en yakın bilinen asgari ücret (4. HD: 1139546000)",
     "ayim": "AYİM tablosu, data/tables/ayim_evlenme_ihtimali.json; 18 yaş altı her çocuk için 5 puan indirim (4. HD: 920837400; 17. HD: 453879800, 470876100)",
     "faiz_guncelleme": "3095 s. Kanun m.3 ve TBK m.121: kısmi ödemeler hesap tarihine kadar basit faizle güncellenir, bileşik faiz yürütülmez",
+    "kanuni_faiz": "Kanuni faiz oranları, data/tables/kanuni_faiz.json (3095 s. Kanun m.1; Resmî Gazete ve TCMB; YZ incelemesi, insan uzman onayı yok)",
     "garame": "2918 s. KTK m.96 ve 6102 s. TTK m.1427: zararlar toplamı kaza başı teminat limitini aşarsa limit hak sahiplerine alacakları oranında (garame) paylaştırılır",
 }
 AGI_END = date(2022, 1, 1)  # 7349 s. Kanun: 2022'den itibaren asgari geçim indirimi yok
@@ -618,6 +619,19 @@ def _rate_periods(periods: Any, start: date, end: date) -> list[tuple[date, date
     return out
 
 
+def _statutory_periods(start: date, end: date) -> list[tuple[date, date, Decimal, str]]:
+    """[start, end) aralığının kanuni faiz dilimleri; tablo dışındaki gün için oran tahmin edilmez."""
+    if start == end:
+        return []
+    rows = [(date.fromisoformat(r["baslangic"]), date.fromisoformat(r["bitis"]) + timedelta(days=1),
+             Decimal(r["yillik_faiz_orani"]), r["dayanak"]) for r in _json_table("kanuni_faiz.json")["rows"]]
+    first, last = rows[0][0], rows[-1][1]
+    if start < first or end > last:
+        raise InputError(f"Kanuni faiz tablosu {first} ile {last - timedelta(days=1)} arasını (son gün dahil) kapsar; {start}–{end} "
+                         "aralığının dışarıda kalan günleri için oran tahmin edilmez. Resmî oranı bulup oran_donemleri ile verin.")
+    return [(max(a, start), min(b, end), rate, basis) for a, b, rate, basis in rows if a < end and b > start]
+
+
 @_calculation_input_errors
 def odeme_guncelle(**args: Any) -> dict[str, Any]:
     """Hesap öncesi yapılan kısmi ödemeleri basit faizle hesap tarihine günceller (onceki_odemeler_guncel girdisi üretir)."""
@@ -629,14 +643,15 @@ def odeme_guncelle(**args: Any) -> dict[str, Any]:
     items = args.get("odemeler")
     if not isinstance(items, list) or not 1 <= len(items) <= 500:
         raise InputError("odemeler 1–500 öğeli liste olmalı.")
-    allowed_keys = {"odeme_tarihi", "tutar", "yillik_faiz_orani", "oran_donemleri", "etiket"}
+    allowed_keys = {"odeme_tarihi", "tutar", "yillik_faiz_orani", "oran_donemleri", "kanuni_faiz", "etiket"}
+    statutory_used = manual_used = False
     rows_out = []
     total_principal = Decimal(0)
     total_interest = Decimal(0)
     by_label: dict[str, Decimal] = {}
     for idx, item in enumerate(items):
         if not isinstance(item, dict) or set(item) - allowed_keys:
-            raise InputError(f"odemeler[{idx}]: izinli alanlar odeme_tarihi, tutar, yillik_faiz_orani, oran_donemleri, etiket.")
+            raise InputError(f"odemeler[{idx}]: izinli alanlar odeme_tarihi, tutar, yillik_faiz_orani, oran_donemleri, kanuni_faiz, etiket.")
         pay_date = _date(item.get("odeme_tarihi"), "odeme_tarihi")
         if pay_date > hesap:
             raise InputError("odeme_tarihi hesap_tarihi'nden sonra olamaz.")
@@ -649,8 +664,13 @@ def odeme_guncelle(**args: Any) -> dict[str, Any]:
         label = label.strip() if isinstance(label, str) else None
         has_single = item.get("yillik_faiz_orani") is not None
         has_periods = item.get("oran_donemleri") is not None
-        if has_single == has_periods:
-            raise InputError("Her ödeme için yillik_faiz_orani veya oran_donemleri alanlarından tam biri verilmelidir.")
+        statutory = item.get("kanuni_faiz")
+        if statutory is not None and not isinstance(statutory, bool):
+            raise InputError("kanuni_faiz true, false ya da null olmalı.")
+        if has_single + has_periods + bool(statutory) != 1:
+            raise InputError("Her ödeme için yillik_faiz_orani, oran_donemleri veya kanuni_faiz=true seçeneklerinden tam biri verilmelidir.")
+        statutory_used |= bool(statutory)
+        manual_used |= not statutory
         days = (hesap - pay_date).days
         slices = []
         raw_interest = Decimal(0)
@@ -661,12 +681,15 @@ def odeme_guncelle(**args: Any) -> dict[str, Any]:
                 slices.append({"baslangic": str(pay_date), "bitis": str(hesap), "gun": days,
                                "yillik_faiz_orani": str(rate), "faiz": _money(raw_interest)})
         else:
-            for a, b, rate in _rate_periods(item["oran_donemleri"], pay_date, hesap):
+            periods = (_statutory_periods(pay_date, hesap) if statutory
+                       else [(*p, None) for p in _rate_periods(item["oran_donemleri"], pay_date, hesap)])
+            for a, b, rate, basis in periods:
                 seg_days = (b - a).days
                 seg_int = principal * rate * Decimal(seg_days) / Decimal(yillik_gun)
                 raw_interest += seg_int
                 slices.append({"baslangic": str(a), "bitis": str(b), "gun": seg_days,
-                               "yillik_faiz_orani": str(rate), "faiz": _money(seg_int)})
+                               "yillik_faiz_orani": str(rate), "faiz": _money(seg_int),
+                               **({"dayanak": basis} if basis else {})})
         interest = raw_interest.quantize(CENT, ROUND_HALF_UP)
         updated = principal + interest
         total_principal += principal
@@ -685,8 +708,12 @@ def odeme_guncelle(**args: Any) -> dict[str, Any]:
     total_updated = total_principal + total_interest
     notes = [
         f"Basit faiz uygulandı (anapara × yıllık_oran × gün / {yillik_gun}); faize faiz yürütülmedi ({SOURCES['faiz_guncelleme']}).",
-        "Faiz oranları kullanıcı girdisidir; uygulanacak faiz türünü (kanuni faiz / ticari avans faizi) uyuşmazlık niteliğine ve 3095 s. Kanun dönem oranlarına göre doğrulayın.",
     ]
+    if statutory_used:
+        notes.append(f"kanuni_faiz=true olan ödemelerde oranlar tablodan alındı: {SOURCES['kanuni_faiz']}. Sözleşmeyle oran belirlenmişse "
+                     "ya da ticari avans faizi uygulanacaksa bu seçeneği kullanmayın; oranı elle verin.")
+    if manual_used:
+        notes.append("Faiz oranları kullanıcı girdisidir; uygulanacak faiz türünü (kanuni faiz / ticari avans faizi) uyuşmazlık niteliğine ve 3095 s. Kanun dönem oranlarına göre doğrulayın.")
     return {
         "hesap_tarihi": str(hesap),
         "yillik_gun": yillik_gun,
