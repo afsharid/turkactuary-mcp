@@ -237,6 +237,16 @@ class TablesTest(unittest.TestCase):
             with self.assertRaises(InputError):
                 asgari_ucret(**bad)
 
+    def test_asgari_ucret_2027(self):
+        from actuaryllm_mcp.tazminat import asgari_ucret
+        result = asgari_ucret(baslangic="2026-12-31", bitis="2028-01-01")
+        self.assertEqual(result["gelir_donemleri"], [
+            {"baslangic": "2026-12-31", "bitis": "2027-01-01", "aylik_net": "28075.50", "aylik_brut": "33030.00"},
+            {"baslangic": "2027-01-01", "bitis": "2028-01-01", "aylik_net": "36521.10", "aylik_brut": "42966.00"},
+        ])
+        self.assertTrue(result["kaynaklar"][0]["url"].endswith("2026.pdf"))
+        self.assertTrue(result["kaynaklar"][1]["url"].endswith("2027.pdf"))
+
     def test_ayim_matches_court_data_points(self):
         from actuaryllm_mcp.tazminat import evlenme_ihtimali
         self.assertEqual(evlenme_ihtimali(31, 1), D("0.12"))  # 17. HD 470876100: 31 yaş, 1 çocuk → %12
@@ -551,11 +561,14 @@ class ApprovedBoundaryTest(unittest.TestCase):
 
     def test_passive_wage_lookup_boundaries(self):
         from unittest.mock import patch
-        # 2027-01-02 hesap, 2026-12-31 olay: pasif segment yok (kısa ömür) → tablo aranmaz.
-        base = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2026-12-31",
-                    hesap_tarihi="2027-01-02", surekli_maluliyet_orani="0.1", son_aylik_net="2000",
+        from actuaryllm_mcp.tazminat import _wage_rows, asgari_ucret
+        last_day = _wage_rows()[-1]["_b"]
+        after_last = (last_day + timedelta(days=1)).isoformat()
+        # Tablo dışı hesap tarihi, pasif segment yok (kısa ömür) → tablo aranmaz.
+        base = dict(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi=last_day.isoformat(),
+                    hesap_tarihi=after_last, surekli_maluliyet_orani="0.1", son_aylik_net="2000",
                     aktif_donem_sonu_yasi=60, bakiye_omur_yil="1",
-                    gelir_donemleri=[dict(baslangic="2026-12-31", bitis="2027-01-02", aylik_net="2000")])
+                    gelir_donemleri=[dict(baslangic=last_day.isoformat(), bitis=after_last, aylik_net="2000")])
         with patch("actuaryllm_mcp.tazminat._wage_at", side_effect=AssertionError("passive wage lookup")):
             r = is_goremezlik(**{**base, "pasif_aylik_net": None})
             self.assertFalse(any("asgari ücret" in n for n in r["varsayimlar"]))
@@ -597,11 +610,22 @@ class ApprovedBoundaryTest(unittest.TestCase):
         with patch("actuaryllm_mcp.tazminat._wage_at", side_effect=AssertionError("passive wage lookup")):
             r4 = destekten_yoksun_kalma(**sup_child_only)
             self.assertFalse(any("asgari ücret" in n for n in r4["varsayimlar"]))
-        # Destek: pasif true + uzun ömür + gerçek eş → tablo aranır ( kapsam hatası).
+        # Destek: uzun ömür ve eş için pasif dönem geliri gerekli.
         sup_long = {**sup, "pasif_donem_destegi": True, "bakiye_omur_yil": "40"}
         with self.assertRaises(InputError):
-            destekten_yoksun_kalma(**{**sup_long, "hesap_tarihi": "2027-01-02",
-                                      "gelir_donemleri": [dict(baslangic="2024-01-01", bitis="2027-01-02", aylik_net="2000")]})
+            destekten_yoksun_kalma(**{**sup_long, "hesap_tarihi": after_last,
+                                      "gelir_donemleri": [dict(baslangic="2024-01-01", bitis=after_last, aylik_net="2000")]})
+
+        # Hesap günü 2027'ye geçince bilinen dönemin son ücreti 2026'da kalır.
+        periods = asgari_ucret(baslangic="2024-01-01", bitis="2027-01-01")["gelir_donemleri"]
+        for calculate, inputs, field in ((is_goremezlik, args, "tazminat"),
+                                         (destekten_yoksun_kalma, sup_long, "toplam_tazminat")):
+            with self.subTest(tool=calculate.__name__):
+                case = {**inputs, "hesap_tarihi": "2027-01-01", "gelir_donemleri": periods}
+                auto = calculate(**case)
+                explicit = calculate(**case, pasif_aylik_net="36521.10")
+                self.assertTrue(any("36521.10" in note for note in auto["varsayimlar"]))
+                self.assertEqual(auto[field], explicit[field])
 
     def test_assumptions_distinguish_calendar_age_and_trh_year(self):
         is_r = is_goremezlik(cinsiyet="erkek", dogum_tarihi="1990-01-01", kaza_tarihi="2024-01-01",

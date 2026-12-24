@@ -57,7 +57,7 @@ GUIDE = """Araç kullanımı:
 - Kanun/kaynak numarası ve madde numarası soruda açıkça verildiyse (ör. '6098 s.K. 53. madde', '3095 s.K. 1. madde', '5684 m.23') doğrudan `madde_getir(kaynak, madde)` çağır ve `atiflar` listesindeki parça kimliklerini yaz.
 - Diğer tüm mevzuat, Yargıtay içtihadı ya da kavram sorularında önce `mevzuat_ara` ile kaynak getir (`tur`: mevzuat|karar|not, `kaynak`, `alan` filtreleriyle daraltabilirsin); cevabı getirilen parçalara dayandır ve parça kimliğiyle atıf yap ([kimlik]). Madde numarasını yalnız sonuçtaki `maddeler` alanından yaz; tahmin etme. Gerekirse `belge_getir` (`komsu=1` ya da `tam_belge=true`) ile komşu parçaları veya kararın tamamını oku; istenen parça `belge_getir` ile alındıysa ek arama yapmadan yanıtla.
 - Sayısal hesabı kendin yapma; uygun hesap aracını çağır ve varsayımları (dönem, oran, ödeme zamanı, paid/incurred) yaz.
-- Bilinen dönem asgari ücret geliri gerekiyorsa önce `asgari_ucret(baslangic=olay_tarihi, bitis=hesap_tarihi)` çağır (`bitis` günü HARIÇTİR: ör. tüm 2025 yılı ve 2026-01-01 hesap tarihi için `bitis="2026-01-01"` ver, `"2025-12-31"` verme) ve dönen `gelir_donemleri` listesini doğrudan `is_goremezlik` veya `destekten_yoksun_kalma` aracına ilet.
+- Bilinen dönem asgari ücret geliri gerekiyorsa önce `asgari_ucret(baslangic=olay_tarihi, bitis=hesap_tarihi)` çağır (`bitis` günü HARİÇTİR: ör. tüm 2026 yılı ve 2027-01-01 hesap tarihi için `bitis="2027-01-01"` ver, `"2026-12-31"` verme) ve dönen `gelir_donemleri` listesini doğrudan `is_goremezlik` veya `destekten_yoksun_kalma` aracına ilet.
 - Hesap öncesi kısmi ödeme varsa önce `odeme_guncelle` ile basit faizli güncel tutarı hesapla; poliçe limiti varsa `police_teminat_limiti` ile kişi/kaza başı limit ve KTK m.96 garame dağılımını hesapla.
 - Oranlar ondalık verilir: 0.10 = %10. Hasar üçgenleri kümülatiftir.
 - Tarih filtresi mevzuat kopyasının erişim tarihini ve Yargıtay karar tarihini esas alır. Yürürlük veya güncellik için resmî kaynağı doğrula."""
@@ -96,8 +96,9 @@ _DOMAINS = [
     "actuarial_foundations", "insurance_basics", "life_pensions", "non_life",
     "operations_reinsurance", "pricing_risk", "regulation_reporting", "reserving",
 ]
+_WAGE_YEARS = "2008–2027"
 _TABLES = {
-    "asgari_ucret": ("Aylık Asgari Ücret Tablosu (2008–2026)", "data/tables/asgari_ucret.json"),
+    "asgari_ucret": (f"Aylık Asgari Ücret Tablosu ({_WAGE_YEARS})", "data/tables/asgari_ucret.json"),
     "ayim_evlenme_ihtimali": ("AYİM Dul Kadın Yeniden Evlenme İhtimali Tablosu", "data/tables/ayim_evlenme_ihtimali.json"),
     "trh2010_bakiye_omur": ("TRH 2010 Bakiye Ömür Tablosu", "data/tables/trh2010_bakiye_omur.json"),
 }
@@ -268,11 +269,11 @@ COMPENSATION_TOOLS = [
                                     "sgk_pesin_sermaye_degeri": {"type": "object", "description": "{etiket: tutar}"},
                                     "onceki_odemeler_guncel": {"type": "object", "description": "{etiket: tutar} (odeme_guncelle.etiket_toplamlari çıktısı)"}, **_COMMON}}},
     {"name": "asgari_ucret",
-     "description": "Türkiye aylık asgari ücreti (16 yaş üstü; ÇSGB tabloları, 2008–2026): [baslangic, bitis) yarı-açık tarih aralığındaki dönemler, "
-                    "brüt ve net (bitis günü dahil DEĞİLDİR: ör. tüm 2025 yılı ve 2026-01-01 hesap tarihi için bitis='2026-01-01' verin, '2025-12-31' vermeyin). "
+     "description": f"Türkiye aylık asgari ücreti (16 yaş üstü; ÇSGB tabloları, {_WAGE_YEARS}): [baslangic, bitis) yarı-açık tarih aralığındaki dönemler, "
+                    "brüt ve net (bitis günü dahil DEĞİLDİR: ör. tüm 2027 yılı için bitis='2028-01-01' verin, '2027-12-31' vermeyin). "
                     "Çıktıdaki gelir_donemleri tazminat araçlarına doğrudan verilebilir. 2022 öncesi dönem varsa agi_dahil (true/false) zorunludur.",
      "inputSchema": {"type": "object", "additionalProperties": False, "required": ["baslangic"],
-                     "properties": {"baslangic": _DATE, "bitis": {**_DATE, "type": ["string", "null"], "description": "YYYY-AA-GG, HARIÇ ([baslangic, bitis); tazminat hesabı için doğrudan hesap_tarihi verin, ör. '2026-01-01'); verilmezse tek gün"},
+                     "properties": {"baslangic": _DATE, "bitis": {**_DATE, "type": ["string", "null"], "description": "YYYY-AA-GG, HARİÇ ([baslangic, bitis); tazminat hesabı için doğrudan hesap_tarihi verin, ör. '2027-01-01'); verilmezse tek gün"},
                                     "agi_dahil": {"type": ["boolean", "null"], "description": "2022 öncesi dönemlerde AGİ eklenmiş net mi"}}}},
     {"name": "odeme_guncelle",
      "description": "Hesap tarihinden önce yapılan kısmi sigorta/sorumlu ödemelerini 3095 s. Kanun m.3 ve TBK m.121 uyarınca "

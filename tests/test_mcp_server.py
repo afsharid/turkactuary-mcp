@@ -397,6 +397,20 @@ class PackagingTest(unittest.TestCase):
         self.assertIn(f"{n} chunks", text)
         self.assertIn(f"{len(ALL_TOOLS) + len(COMPENSATION_TOOLS)} araç, çağrı sınırı yok", text)
 
+    def test_wage_coverage_matches_table(self):
+        from actuaryllm_mcp.server import Server
+        server = Server(ROOT)
+        uri = "turkactuary://tablo/asgari_ucret"
+        table = json.loads(server.read_resource(uri)["contents"][0]["text"])
+        rows = table["rows"]
+        years = f"{rows[0]['baslangic'][:4]}–{rows[-1]['bitis'][:4]}"
+        tool = next(t for t in server.tools() if t["name"] == "asgari_ucret")
+        resource = next(r for r in server.resources_list() if r["uri"] == uri)
+        self.assertIn(years, table["name"])
+        self.assertIn(years, tool["description"])
+        self.assertIn(years, resource["name"])
+        self.assertIn(years, _public_readme().read_text(encoding="utf-8"))
+
     def test_installed_wheel_layout_runs_search_and_compensation(self):
         import shutil
         import tomllib
@@ -1182,7 +1196,8 @@ class V020FeaturesTest(unittest.TestCase):
         env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "ACTUARYLLM_SEARCH": "v2"}
         ver = subprocess.run([sys.executable, "-m", "actuaryllm_mcp", "--version"], capture_output=True, text=True, env=env, cwd=ROOT)
         self.assertEqual(ver.returncode, 0)
-        self.assertIn("turkactuary-mcp 0.2.0", ver.stdout)
+        from actuaryllm_mcp import __version__
+        self.assertIn(f"turkactuary-mcp {__version__}", ver.stdout)
         doc = subprocess.run([sys.executable, "-m", "actuaryllm_mcp", "doctor", "--json"], capture_output=True, text=True, env=env, cwd=ROOT)
         self.assertEqual(doc.returncode, 0)
         rep = json.loads(doc.stdout)

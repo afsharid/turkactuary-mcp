@@ -26,7 +26,7 @@ Türkiye sigortacılık mevzuatı araması ve aktüeryal hesap araçları için 
 | `poisson_glm`, `gamma_severity_glm` | Frekans ve şiddet GLM'leri. |
 | `is_goremezlik` | Sürekli/geçici iş göremezlik tazminatı (Yargıtay uygulaması). |
 | `destekten_yoksun_kalma` | Destekten yoksun kalma tazminatı, hak sahibi başına (Yargıtay uygulaması). |
-| `asgari_ucret` | Aylık asgari ücret 2008–2026 (ÇSGB): tarih aralığındaki dönemler, brüt ve net; çıktı doğrudan gelir dönemi olarak kullanılır. |
+| `asgari_ucret` | 2008–2027 için ÇSGB aylık brüt ve net asgari ücretlerini dönemlere göre getirir. Çıktı doğrudan gelir dönemi olarak kullanılır. |
 | `odeme_guncelle` | Hesap öncesi yapılan kısmi sigorta/sorumlu ödemelerini 3095 s. Kanun m.3 ve TBK m.121 uyarınca basit faizle (tek oran veya dönemlik oranlarla) hesap tarihine günceller; çıktısı doğrudan `onceki_odemeler_guncel` olarak verilir. |
 | `police_teminat_limiti` | Poliçe muafiyeti, kişi başı teminat limiti ve 2918 s. KTK m.96 kaza başı garame (orantılı) limit dağılımını kuruş farkı bırakmadan hesaplar. |
 
@@ -57,11 +57,14 @@ Maskelenmemiş bir ad görürseniz lütfen bildirin. Araçların varsayılanlar�
   Çocuk çıkınca payı ana-babaya gitmez. Genç desteklerde ileride evlenme/çocuk ihtimali için varsayımsal hak sahibi eklenebilir.
 - **İndirimler:** kusur oranı → hatır taşıması → müterafik kusur (sırayla, toplanmaz) → rücuya tabi SGK ilk peşin sermaye değeri → güncellenmiş önceki ödemeler.
 
-- **Tablolar (`data/tables/`):** asgari ücret 2008–2026 (ÇSGB; her satır kaynak bağlantılı, vergi formülüyle denetlendi) ve
+- **Tablolar (`data/tables/`):** asgari ücret 2008–2027 (ÇSGB; her satır kaynak bağlantılı, vergi formülüyle denetlendi) ve
   AYİM evlenme ihtimali tablosu (dul kadın; kaynaklar ikincil, kararlardaki %12 ve %7 değerleriyle tutarlı).
   Pasif dönem geliri verilmezse hesap tarihindeki net asgari ücret kullanılır. Kadın eşin evlenme ihtimali verilmezse AYİM
   tablosundan, rapor (hesap) tarihindeki yaşla hesaplanır; 18 yaş altı her çocuk için 5 puan düşülür
   (`evlenme_yas_tarihi: "olum"` eski 17. HD uygulamasını seçer). Kullanılan her tablo değeri varsayımlarda yazılır.
+
+2027'de aylık asgari ücret brüt **42.966,00 TL**, net **36.521,10 TL**. Bitiş günü hariç tutulduğu için yılın tamamını
+`asgari_ucret(baslangic="2027-01-01", bitis="2028-01-01")` ile sorgulayın. [ÇSGB 2027 tablosu](https://csgb.gov.tr/Media/5o0gwuqm/asgari-%C3%BCcret-2027.pdf)
 
 Kararlarda açık kural bulunamayan değerler **zorunlu girdidir**: destekten yoksun kalmada pasif dönem desteği, erkek eşin
 evlenme ihtimali (AYİM'in erkek sütunu doğrulanamadı), 2022 öncesi asgari ücrette asgari geçim indirimi seçimi ve `odeme_guncelle` aracında uygulanacak yıllık faiz oranı.
@@ -263,7 +266,7 @@ any other MCP client.
   `[event, calculation)` half-open with no gaps or overlaps; an empty list is valid only when event and calculation are the
   same day. Search also covers 49 selected Yargıtay decisions; personal names and licence plates were masked via code scan
   and AI review (not human review and not guaranteed complete — please report any unmasked name). Not a substitute for an expert report.
-- `asgari_ucret`: Turkish monthly minimum wage 2008–2026 (gross and net, from the Ministry of Labour tables). When a passive
+- `asgari_ucret`: Turkish monthly minimum wage 2008–2027 (TRY 42,966.00 gross and TRY 36,521.10 net in 2027, from the Ministry of Labour tables). When a passive
   slice exists and no passive income is given, the net minimum wage at the calculation date is used; a widow's remarriage
   probability defaults to the AYİM table (minus 5 points per child under 18).
 - `odeme_guncelle` and `police_teminat_limiti`: simple-interest updating of prior partial payments (Law No. 3095 / TCCO art. 121) and per-person / per-accident pro-rata (*garame*, KTK art. 96) policy limit allocation.
