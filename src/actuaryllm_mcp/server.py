@@ -42,7 +42,8 @@ from actuaryllm_mcp.schemas import OUTPUT_SCHEMAS
 
 SERVER_NAME = "turkactuary"
 SERVER_VERSION = __version__
-PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
+PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")  # ilk sürüm, bilinmeyen sürüme verilen yanıttır
+STRUCTURED_OUTPUT_VERSIONS = frozenset({"2025-11-25", "2025-06-18"})  # outputSchema ve structuredContent 2025-06-18 ile geldi
 FALLBACK_PROFILE = "v2"  # BM25 (ilk 7 harf, tam parça); embedding sunucusu gerektirmez
 BATCH = 16
 SEED_VECTORS = "data/vectors/qwen3-embedding-4b.json.gz"
@@ -716,7 +717,7 @@ class Server:
             out.append({"name": tool.name, "description": desc, "inputSchema": schema["parameters"]})
         if self.protocol == "2024-11-05":
             return out
-        if self.protocol == PROTOCOL_VERSIONS[0]:
+        if self.protocol in STRUCTURED_OUTPUT_VERSIONS:
             out = [{**t, "outputSchema": OUTPUT_SCHEMAS[t["name"]]} if t["name"] in OUTPUT_SCHEMAS else t for t in out]
         return [{**t, "annotations": ANNOTATIONS} for t in out]
 
@@ -909,7 +910,7 @@ class Server:
                     payload_obj = None
                     text, is_error = json.dumps({"hata": str(exc) + ERROR_HINT}, ensure_ascii=False, separators=(",", ":")), True
                 result = {"content": [{"type": "text", "text": text}], "isError": is_error}
-                if not is_error and self.protocol == PROTOCOL_VERSIONS[0] and name in OUTPUT_SCHEMAS:
+                if not is_error and self.protocol in STRUCTURED_OUTPUT_VERSIONS and name in OUTPUT_SCHEMAS:
                     result["structuredContent"] = payload_obj
             elif method == "resources/list":
                 result = {"resources": self.resources_list()}

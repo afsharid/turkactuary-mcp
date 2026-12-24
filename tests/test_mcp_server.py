@@ -517,24 +517,26 @@ class ProtocolBoundaryTest(unittest.TestCase):
         self.assertEqual(len(lines), 1, f"bildirim sessiz kalmalı; var: {lines!r}")
         self.assertEqual(json.loads(lines[0]), {"jsonrpc": "2.0", "id": 1, "result": {}})
 
-    def test_initialize_all_three_protocol_versions(self):
+    def test_initialize_all_supported_protocol_versions(self):
         rc, out, err = _raw_session([
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
             {"jsonrpc": "2.0", "id": 2, "method": "initialize", "params": {"protocolVersion": "2025-03-26"}},
             {"jsonrpc": "2.0", "id": 3, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}},
+            {"jsonrpc": "2.0", "id": 4, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}},
         ])
         self.assertEqual(rc, 0, err)
         r = {json.loads(l)["id"]: json.loads(l) for l in out.splitlines() if l.strip()}
         self.assertEqual(r[1]["result"]["protocolVersion"], "2025-06-18")
         self.assertEqual(r[2]["result"]["protocolVersion"], "2025-03-26")
         self.assertEqual(r[3]["result"]["protocolVersion"], "2024-11-05")
+        self.assertEqual(r[4]["result"]["protocolVersion"], "2025-11-25")
 
     def test_initialize_fallback_for_unknown_protocol_version(self):
         rc, out, err = _raw_session([
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2030-01-01"}}])
         self.assertEqual(rc, 0, err)
         r = json.loads(out.splitlines()[0])
-        self.assertEqual(r["result"]["protocolVersion"], "2025-06-18")  # ilk (en yeni) sürüme düşer
+        self.assertEqual(r["result"]["protocolVersion"], "2025-11-25")  # ilk (desteklenen en yeni) sürüme düşer
 
     def test_initialize_protocol_version_must_be_string(self):
         rc, out, err = _raw_session([
@@ -1006,11 +1008,17 @@ class StructuredOutputTest(unittest.TestCase):
         else:
             self.fail(f"unknown schema kind: {t!r}")
 
-    def test_structured_content_latest_only(self):
-        # Latest protocol: 22 tools advertise outputSchema; structuredContent on success.
+    def test_structured_content_2025_11_25(self):
+        self._check_structured_content("2025-11-25")
+
+    def test_structured_content_2025_06_18(self):
+        self._check_structured_content("2025-06-18")
+
+    def _check_structured_content(self, proto):
+        # 22 tools advertise outputSchema; structuredContent on success.
         from actuaryllm.storage import read_jsonl
         r = session(
-            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": proto, "capabilities": {}}},
             {"jsonrpc": "2.0", "method": "notifications/initialized"},
             {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
             {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "mevzuat_ara", "arguments": {"sorgu": "zorunlu deprem sigortası", "adet": 3, "tarih": "2026-11-26"}}},
@@ -1018,7 +1026,9 @@ class StructuredOutputTest(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "asgari_ucret", "arguments": {"baslangic": "2025-12-01", "bitis": "2026-02-01"}}},
             {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "asgari_ucret", "arguments": {"baslangic": "2020-01-01", "bitis": "2020-06-01"}}},  # bad: 2022 öncesi, agi_dahil yok
         )
+        self.assertEqual(r[1]["result"]["protocolVersion"], proto)
         tools = r[2]["result"]["tools"]
+        self.assertTrue(all("annotations" in t for t in tools))
         schemas = {t["name"]: t["outputSchema"] for t in tools if "outputSchema" in t}
         self.assertEqual(len(schemas), 22)
         self.assertEqual(set(schemas), {t["name"] for t in tools})
@@ -1037,7 +1047,7 @@ class StructuredOutputTest(unittest.TestCase):
                                        "params": {"name": g["name"], "arguments": g["arguments"]}})
         self.assertEqual(len(seen_tools), 22)
         r_all = session(
-            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}}},
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": proto, "capabilities": {}}},
             *eval_calls,
         )
         for call_msg in eval_calls:

@@ -1,4 +1,4 @@
-"""MCP 2025-06-18 protokolü için 22 aracın tamamına ait JSON çıktı şemaları (outputSchema / structuredContent)."""
+"""MCP 2025-06-18 ve 2025-11-25 protokolleri için 22 aracın tamamına ait JSON çıktı şemaları (outputSchema / structuredContent)."""
 from __future__ import annotations
 
 from typing import Any
