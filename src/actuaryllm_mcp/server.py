@@ -85,7 +85,8 @@ HINTS = {
 ANNOTATIONS = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
 ERROR_HINT = " Hata alırsan sonucu kendin hesaplama; girdiyi düzeltip aracı yeniden çağır ya da eksik zorunlu bilgiyi kullanıcıya sor."
 
-ARTICLE = re.compile(r"(?m)^[ \t]*((?:EK|Ek|GEÇİCİ|Geçici)\s+)?(?:MADDE|Madde)\s+(\d+(?:/[A-ZÇĞİÖŞÜa-zçğıöşü])?)\s*[–—-]")
+ARTICLE = re.compile(r"(?m)^[ \t]*((?:EK|Ek|GEÇİCİ|Geçici)\s+)?(?:MADDE|Madde)\s+(\d+(?:/[A-ZÇĞİÖŞÜa-zçğıöşü])?)"
+                     r"(?:\s*\(\d{1,2}\))?\s*[–—-]")  # "MADDE 14 (3) –": parantez içi, başlığın dipnot numarasıdır
 SECTION = re.compile(r"(?m)^[ \t]*([A-H]\.\d{1,2})[.\-–]\s*\S")
 PREFIX = {"EK": "Ek", "Ek": "Ek", "GEÇİCİ": "Geçici", "Geçici": "Geçici"}
 
