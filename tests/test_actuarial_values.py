@@ -95,13 +95,13 @@ class NonLifeValueTest(ValueTestCase):
         out = self.call("bornhuetter_ferguson", **args)
         self.near(out["development_factors"], ["1.5", "1.2"])
         self.near(out["expected_ultimate_by_origin"], ["180", "240", "360"])
-        # CDF 1,8 / 1,2 / 1. Rezerv: 0; 240 × 0,2/1,2 = 40; 360 × 0,8/1,8 = 160.
+        # CDF gelişim yaşına göre 1,8 / 1,2 / 1; en eski yıl son yaştadır (CDF 1). Yıla göre rezerv: 0; 240 × 0,2/1,2 = 40; 360 × 0,8/1,8 = 160.
         self.near(out["age_to_ultimate"], ["1.8", "1.2", "1"])
         self.near(out["reserve_by_origin"], ["0", "40", "160"])
         self.near(out["ultimate_by_origin"], ["180", "220", "370"])
         self.near(out["total_reserve"], "200")
         self.near(out["total_ultimate"], "770")
-        # Kuyruk 1,25: CDF 2,25 / 1,5 / 1,25. Gelişmemiş pay 0,2 / 1/3 / 5/9; rezerv 36 / 80 / 200.
+        # Kuyruk 1,25: yaşa göre CDF 2,25 / 1,5 / 1,25. Yıla göre gelişmemiş pay 0,2 / 1/3 / 5/9; rezerv 36 / 80 / 200.
         out = self.call("bornhuetter_ferguson", **args, tail_factor="1.25")
         self.near(out["age_to_ultimate"], ["2.25", "1.5", "1.25"])
         self.near(out["unemerged_fraction_by_origin"], ["0.2", "0.3333333333", "0.5555555556"])
