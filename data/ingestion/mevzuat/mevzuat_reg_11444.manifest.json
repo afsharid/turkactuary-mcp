@@ -1,32 +1,37 @@
 {
   "schema_version": 1,
-  "document_id": "mevzuat-reg_11444",
+  "document_id": "mevzuat-reg_11444-20261224",
   "source_id": "mevzuat_reg_11444",
   "title": "Karayolları Motorlu Araçlar Zorunlu Mali Sorumluluk Sigortasında Tarife Uygulama Esasları Hakkında Yönetmelik",
   "domain": "pricing_risk",
   "kind": "official",
   "input_path": "data/official/mevzuat/mevzuat_reg_11444.txt",
-  "input_sha256": "56b8e5551e2e5e7825f7eedeb07532b8022f84005412003c14f4bcc3c23b37be",
-  "version": "mevzuat.gov.tr konsolide metin, erişim 2026-12-09 (sha256 56b8e5551e2e5e78)",
-  "effective_from": "2026-12-09",
+  "input_sha256": "89f77fe23b08f185ae68d2c54c7f7c9e29a9bfb0cd4d8f791c0c767d7fb0e8a8",
+  "version": "mevzuat.gov.tr konsolide metin, erişim 2026-12-09 (sha256 56b8e5551e2e5e78) + RG 15/12/2026-33461 değişikliği işlendi (erişim 2026-12-24)",
+  "effective_from": "2026-12-24",
   "effective_until": null,
   "url": "https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=11444&MevzuatTur=7&MevzuatTertip=5",
   "chunk_chars": 2000,
   "provenance_note": {
-    "accessed_at": "2026-12-09T09:02:53Z",
-    "official_status": "konsolide metnin resmî niteliği doğrulanmadı",
+    "accessed_at": "2026-12-24T14:19:00Z",
+    "official_status": "Resmî Gazete değişikliği işlenmiş çalışma kopyası; resmî konsolide metinle karşılaştırılmadı",
     "rg_first_publication": "14.07.2007 / 26582",
     "mevzuat_no": "11444",
     "mevzuat_tur": 7,
     "articles": null,
-    "genel_sartlar": false
+    "genel_sartlar": false,
+    "amendment_url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-2.htm",
+    "amendment_effective": "m.1, 2, 6, 7: 15/12/2026; m.3, 4, 5: 1/1/2027",
+    "commencement": {
+      "Geçici Madde 11": "2. ve 14. fıkralardaki değişiklikler ile 18. fıkra 1 Ocak 2027 tarihinde yürürlüğe girer. Önceki metin için 2026-12-23 tarihli kopya seçimini kullanın."
+    }
   },
   "material_review": {
     "status": "approved",
-    "reviewed_by": "yz:gemini-4-carbon",
-    "reviewed_at": "2026-12-09T09:02:53Z",
-    "evidence_path": "artifacts/reviews/evidence/mevzuat-material-review-003.json",
-    "evidence_sha256": "2086dff8db7397fbd33239f2820807aef7699808b292a1ed79cb7d5ef1641b7a",
+    "reviewed_by": "yz:claude-opus-5-6",
+    "reviewed_at": "2026-12-24T14:19:00Z",
+    "evidence_path": "artifacts/reviews/evidence/mevzuat-material-review-004.json",
+    "evidence_sha256": "5c3329c5cb3b72ddf9c43f12e287fa3c7f9d4157cca15ed703b062ca6e3fe80f",
     "no_personal_data": true
   }
 }

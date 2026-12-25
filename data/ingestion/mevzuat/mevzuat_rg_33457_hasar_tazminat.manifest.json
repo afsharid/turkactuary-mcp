@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "document_id": "mevzuat-rg_33457_hasar_tazminat",
+  "source_id": "mevzuat_rg_33457_hasar_tazminat",
+  "title": "Motorlu Araç Sigortalarında Hasar ve Tazminat İşlemlerine İlişkin Yönetmelik",
+  "domain": "non_life",
+  "kind": "official",
+  "input_path": "data/official/mevzuat/mevzuat_rg_33457_hasar_tazminat.txt",
+  "input_sha256": "9b18edeca318f8a183feaf6ec55bca526a6599158747d825ea7588cc17f9970e",
+  "version": "Resmî Gazete ilk yayım metni 11/12/2026-33457, erişim 2026-12-24",
+  "effective_from": "2026-12-24",
+  "effective_until": null,
+  "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261211-10.htm",
+  "chunk_chars": 2000,
+  "provenance_note": {
+    "accessed_at": "2026-12-24T14:19:00Z",
+    "official_status": "Resmî Gazete ilk yayım metni",
+    "rg_first_publication": "11.12.2026 / 33457",
+    "commencement": {
+      "Madde 5": "tümü 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 6": "tümü 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 7": "tümü 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 8": "tümü 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 10": "2. ve 4. fıkralar 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 12": "3. fıkra 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 13": "1, 2 ve 3. fıkralar 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 14": "2. fıkra 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 15": "3. fıkra 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 17": "2. ve 3. fıkralar 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 18": "2. fıkra 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 20": "7. ve 8. fıkralar 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 21": "1. fıkra 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28).",
+      "Madde 24": "1. fıkra 11 Haziran 2027 tarihinde yürürlüğe girer (m. 28)."
+    }
+  },
+  "material_review": {
+    "status": "approved",
+    "reviewed_by": "yz:claude-opus-5-6",
+    "reviewed_at": "2026-12-24T14:19:00Z",
+    "evidence_path": "artifacts/reviews/evidence/mevzuat-material-review-004.json",
+    "evidence_sha256": "5c3329c5cb3b72ddf9c43f12e287fa3c7f9d4157cca15ed703b062ca6e3fe80f",
+    "no_personal_data": true
+  }
+}

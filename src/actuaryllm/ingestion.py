@@ -248,6 +248,7 @@ def _prepare(root: Path, manifest_path: str | Path) -> dict:
     note = manifest.get("provenance_note")
     accessed_at = note.get("accessed_at") if isinstance(note, dict) else None
     return {
+        "provenance_note": note if isinstance(note, dict) else {},
         "records": records, "snapshot": snapshot,
         "report": {
             "ready": not blockers, "blockers": blockers, "executed": False,
@@ -319,13 +320,18 @@ def ingest_document(root: Path, *, manifest_path: str | Path, output_path: str |
 
 
 def validate_ingested_record(root: Path, record: dict, *, cache: dict | None = None) -> tuple[str | None, int]:
+    accessed_at, count, _ = validated_provenance(root, record, cache=cache)
+    return accessed_at, count
+
+
+def validated_provenance(root: Path, record: dict, *, cache: dict | None = None) -> tuple[str | None, int, dict]:
     """Fail closed against current approvals and exact deterministic expected chunk.
 
     All paths and raw hashes are rechecked on every chunk; canonical parse/prepare
     runs once per manifest per load (caller-owned cache keyed by resolved root and
     manifest path). A stale cache fails closed: changed files raise even with the
     same path, no reuse or recompute. Returns the manifest provenance
-    ``accessed_at`` (ISO string or None) and the manifest chunk count after all
+    ``accessed_at`` (ISO string or None), chunk count and provenance note after all
     comparisons succeed; loaders surface them as MCP metadata without re-reading.
     """
     if not isinstance(record, dict) or not isinstance(record.get("ingestion"), dict):
@@ -357,4 +363,4 @@ def validate_ingested_record(root: Path, record: dict, *, cache: dict | None = N
     for field in ("chunk_index", "char_start", "char_end"):
         if type(provenance.get(field)) is not int:
             raise InputError("Ingestion offset/index tam sayı olmalı.")
-    return prepared["accessed_at"], len(prepared["records"])
+    return prepared["accessed_at"], len(prepared["records"]), prepared["provenance_note"]

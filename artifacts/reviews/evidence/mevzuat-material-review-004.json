@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "report_kind": "material_review_decision",
+  "recorded_at": "2026-12-24T14:19:00Z",
+  "reviewer": {
+    "handle": "yz:claude-opus-5-6",
+    "kind": "YZ incelemesi (insan uzman değil)"
+  },
+  "owner_authorization": {
+    "statement": "Yeni yönetmeliğin eklenmesini proje sahibi onayladı (2026-12-24). Diğer beş metin mevcut kaynak izinleri altında güncellendi."
+  },
+  "scope": "Beş konsolide kopyaya Resmî Gazete değişiklikleri elle tanımlı kurallarla işlendi; bir yönetmelik Resmî Gazete ilk yayımından eklendi. mevzuat.gov.tr erişilemediği için sonuç resmî konsolide metinle karşılaştırılmadı. 21069 m.8 tablo satırları Resmî Gazete görsellerinden okundu. Köşeli parantezli \"Korpus notu\" satırları ve \"(Yürürlük: …)\" işaretleri resmî metnin parçası değildir. Hukuki yorum veya yürürlük garantisi değildir.",
+  "documents": [
+    {
+      "source_id": "mevzuat_reg_11443",
+      "manifest": "data/ingestion/mevzuat/mevzuat_reg_11443.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_reg_11443.txt",
+      "input_sha256": "72c6c10cd8977e57130dfb21a49a36c296583a1f3d21cdb9550b90e2939fdde2",
+      "resmi_gazete": {
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261216-3.htm",
+        "tarih_sayi": "16/12/2026-33462",
+        "yururluk": "16/12/2026",
+        "html_sha256": "3eff23731306dbc3b0e61c489f02d4396db30d2a433096ec3ceafad0996fe4cf"
+      }
+    },
+    {
+      "source_id": "mevzuat_reg_11444",
+      "manifest": "data/ingestion/mevzuat/mevzuat_reg_11444.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_reg_11444.txt",
+      "input_sha256": "89f77fe23b08f185ae68d2c54c7f7c9e29a9bfb0cd4d8f791c0c767d7fb0e8a8",
+      "resmi_gazete": {
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-2.htm",
+        "tarih_sayi": "15/12/2026-33461",
+        "yururluk": "m.1, 2, 6, 7: 15/12/2026; m.3, 4, 5: 1/1/2027",
+        "html_sha256": "f4d9fb3487280fa87488619de772f8266ed575dba06ef111f0e27a610dc98bd5"
+      }
+    },
+    {
+      "source_id": "mevzuat_reg_21069",
+      "manifest": "data/ingestion/mevzuat/mevzuat_reg_21069.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_reg_21069.txt",
+      "input_sha256": "5fabf5710a884024a81e13f33f1e09e84e6622c69198c8eeec13ac885e258c87",
+      "resmi_gazete": {
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-4.htm",
+        "tarih_sayi": "15/12/2026-33461",
+        "yururluk": "1/1/2027",
+        "html_sha256": "dbc1dfe13d85e284fd8a085e766a87ecf744edfdf8303fd51c9fb5833a8f1617",
+        "tablo_gorselleri": {
+          "image002.png": "80735e6f5cd17405c4f61a7a812ad73588253eeb16fa01a1e3cbc063472b710b",
+          "image006.png": "6e8186b367e6a510e4e165252086e41c82028420e64e32e8a14a0a6f2191d274",
+          "image011.png": "5a5839ca68cc48c694a16b4aa81001df0b139eaa7ef16776bdab74b6d45170d9"
+        }
+      }
+    },
+    {
+      "source_id": "mevzuat_reg_11493",
+      "manifest": "data/ingestion/mevzuat/mevzuat_reg_11493.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_reg_11493.txt",
+      "input_sha256": "4c84cf0cb03a9113a7ec5ea7d29b12da351abbfd7f2e83088ff3510981565592",
+      "resmi_gazete": {
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-5.htm",
+        "tarih_sayi": "15/12/2026-33461",
+        "yururluk": "1/1/2027",
+        "html_sha256": "ee12422f31ddd5665a3450a2e7e3191ee6ac2158d56c10ec1fdbe249ac35d002"
+      }
+    },
+    {
+      "source_id": "mevzuat_teb_20752",
+      "manifest": "data/ingestion/mevzuat/mevzuat_teb_20752.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_teb_20752.txt",
+      "input_sha256": "6bd25d6519b5e8fb51193a1d93a4461a857e2b14b2de0002403c3e19a7e9d706",
+      "resmi_gazete": {
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-9.htm",
+        "tarih_sayi": "15/12/2026-33461",
+        "yururluk": "1/1/2027",
+        "html_sha256": "6643634d2c850f49a0aa9b84b61df320907f83bf24bb8a81ad744adf4ce28df4"
+      }
+    },
+    {
+      "source_id": "mevzuat_rg_33457_hasar_tazminat",
+      "manifest": "data/ingestion/mevzuat/mevzuat_rg_33457_hasar_tazminat.manifest.json",
+      "input_path": "data/official/mevzuat/mevzuat_rg_33457_hasar_tazminat.txt",
+      "input_sha256": "9b18edeca318f8a183feaf6ec55bca526a6599158747d825ea7588cc17f9970e",
+      "resmi_gazete": {
+        "url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261211-10.htm",
+        "tarih_sayi": "11/12/2026-33457",
+        "yururluk": "m.28: bir bölümü 11/12/2026, sayılan hükümler yayımdan 6 ay sonra",
+        "html_sha256": "01c99663ba57e3d253cb6740e1cdf688fa7b4e25555906a1508351bdf4b9a7a6"
+      }
+    }
+  ],
+  "privacy_pattern_scan": {
+    "files": 6,
+    "with_hits": 0
+  },
+  "decision": "approved",
+  "no_personal_data": true
+}

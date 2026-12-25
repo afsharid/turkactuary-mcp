@@ -106,6 +106,10 @@ class Document:
     source_type: str = ""
     accessed_at: str | None = None
     chunk_count: int | None = None
+    search_from: date | None = None
+    amendment_url: str | None = None
+    official_status: str | None = None
+    commencement: tuple[tuple[str, str], ...] = ()
 
     @property
     def cite_id(self) -> str:
@@ -115,9 +119,10 @@ class Document:
     def valid_on(self, when: date | None) -> bool:
         if when is None:
             when = date.today()
-        return (self.effective_from is None or self.effective_from <= when) and (
-            self.effective_until is None or when < self.effective_until
-        )
+        # A future amendment can be collected before it replaces the previous copy.
+        return ((self.effective_from is None or self.effective_from <= when)
+                and (self.search_from is None or self.search_from <= when)
+                and (self.effective_until is None or when < self.effective_until))
 
     def evidence(self, score: float, query: str, *, full_text: bool = False) -> dict[str, Any]:
         # Show a bounded excerpt near a matched query term, not an entire PDF. Chunks are ≤2.000 characters,
@@ -227,12 +232,18 @@ def load_corpus(root: Path, files: list[str] | None = None) -> Corpus:
                 raise InputError(f"{key}: resmi belge için onaylı materyal ingestion izi gerekli.")
             accessed_at = None
             chunk_count = None
-            if "ingestion" in record:
-                from actuaryllm.ingestion import validate_ingested_record
-                accessed_at, chunk_count = validate_ingested_record(root, record, cache=ingestion_cache)
             cite = ""
+            provenance = {}
             if "ingestion" in record:
+                from actuaryllm.ingestion import validated_provenance
+                accessed_at, chunk_count, provenance = validated_provenance(root, record, cache=ingestion_cache)
                 cite = f"{record['ingestion']['document_id']}:{record['ingestion']['chunk_index']}"
+            search_from = parse_date(provenance.get("search_from"), "search_from")
+            if end and search_from and end <= search_from:
+                raise InputError(f"{key}: arama başlangıcı kopyanın bitişinden önce olmalı.")
+            commencement = provenance.get("commencement", {})
+            if not isinstance(commencement, dict) or not all(isinstance(v, str) for v in commencement.values()):
+                raise InputError(f"{key}: madde yürürlük notları geçersiz.")
             alias = cite or key
             if alias in aliases or (cite and cite in seen):
                 raise InputError(f"{key}: atıf kimliği çakışıyor ({alias}).")
@@ -241,6 +252,9 @@ def load_corpus(root: Path, files: list[str] | None = None) -> Corpus:
                 id=key, title=record["title"], text=record["text"], source_id=record["source_id"],
                 domain=record["domain"], kind=record["kind"], effective_from=start, effective_until=end, url=url,
                 cite=cite, source_type=source["source_type"], accessed_at=accessed_at, chunk_count=chunk_count,
+                search_from=search_from, amendment_url=http_url(provenance.get("amendment_url")),
+                official_status=provenance.get("official_status"),
+                commencement=tuple(commencement.items()),
             ))
     return Corpus(documents, skipped)
 
@@ -325,4 +339,3 @@ def search_with_profile(index: BM25Index, query: str, profile: dict[str, Any], *
     else:
         hits = index.search(query, limit=profile["limit"], as_of=as_of, full_text=profile["full_text"])
     return fit_to_budget(query, hits, profile, as_of)
-
