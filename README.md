@@ -27,7 +27,7 @@ Türkiye sigortacılık mevzuatı araması ve aktüeryal hesap araçları için 
 | `is_goremezlik` | Sürekli/geçici iş göremezlik tazminatı (Yargıtay uygulaması). |
 | `destekten_yoksun_kalma` | Destekten yoksun kalma tazminatı, hak sahibi başına (Yargıtay uygulaması). |
 | `asgari_ucret` | 2008–2027 için ÇSGB aylık brüt ve net asgari ücretlerini dönemlere göre getirir. Çıktı doğrudan gelir dönemi olarak kullanılır. |
-| `odeme_guncelle` | Hesap öncesi yapılan kısmi sigorta/sorumlu ödemelerini 3095 s. Kanun m.3 ve TBK m.121 uyarınca basit faizle (tek oran veya dönemlik oranlarla) hesap tarihine günceller; çıktısı doğrudan `onceki_odemeler_guncel` olarak verilir. |
+| `odeme_guncelle` | Hesap öncesi yapılan kısmi sigorta/sorumlu ödemelerini 3095 s. Kanun m.3 ve TBK m.121 uyarınca basit faizle (tek oran, dönemlik oranlar veya `kanuni_faiz=true` ile yerleşik kanuni faiz tablosu) hesap tarihine günceller; çıktısı doğrudan `onceki_odemeler_guncel` olarak verilir. |
 | `police_teminat_limiti` | Poliçe muafiyeti, kişi başı teminat limiti ve 2918 s. KTK m.96 kaza başı garame (orantılı) limit dağılımını kuruş farkı bırakmadan hesaplar. |
 
 Ayrıca `turkactuary://` **MCP kaynakları (`resources`)** ile mevzuat tam metinleri, Yargıtay karar dizini ve referans tabloları gezilebilir; `turkactuary-mcp doctor` komutu ise kurulum, korpus özeti ve hazır vektör uyumunu tek komutta denetler.
@@ -67,7 +67,8 @@ Maskelenmemiş bir ad görürseniz lütfen bildirin. Araçların varsayılanlar�
 `asgari_ucret(baslangic="2027-01-01", bitis="2028-01-01")` ile sorgulayın. [ÇSGB 2027 tablosu](https://csgb.gov.tr/Media/5o0gwuqm/asgari-%C3%BCcret-2027.pdf)
 
 Kararlarda açık kural bulunamayan değerler **zorunlu girdidir**: destekten yoksun kalmada pasif dönem desteği, erkek eşin
-evlenme ihtimali (AYİM'in erkek sütunu doğrulanamadı), 2022 öncesi asgari ücrette asgari geçim indirimi seçimi ve `odeme_guncelle` aracında uygulanacak yıllık faiz oranı.
+evlenme ihtimali (AYİM'in erkek sütunu doğrulanamadı), 2022 öncesi asgari ücrette asgari geçim indirimi seçimi ve `odeme_guncelle` aracında uygulanacak yıllık faiz oranı (elle verilir ya da `kanuni_faiz=true` ile tablodan seçilir).
+Kanuni faiz tablosu 1.1.2000–31.12.2026 arasını kapsar; 2027 oranı 31.12.2026 reeskont oranına bağlı olduğu için tabloda yoktur.
 Pakette olmayanlar: cenaze ve defin giderleri ile tedavi/bakıcı gideri faturaları.
 
 TRH 2010 tablosu `data/tables/` altındadır; bir Yargıtay kararındaki bilirkişi değeriyle (29,86 yaş kadın → 49,14 yıl) birebir doğrulandı.
@@ -269,7 +270,7 @@ any other MCP client.
 - `asgari_ucret`: Turkish monthly minimum wage 2008–2027 (TRY 42,966.00 gross and TRY 36,521.10 net in 2027, from the Ministry of Labour tables). When a passive
   slice exists and no passive income is given, the net minimum wage at the calculation date is used; a widow's remarriage
   probability defaults to the AYİM table (minus 5 points per child under 18).
-- `odeme_guncelle` and `police_teminat_limiti`: simple-interest updating of prior partial payments (Law No. 3095 / TCCO art. 121) and per-person / per-accident pro-rata (*garame*, KTK art. 96) policy limit allocation.
+- `odeme_guncelle` and `police_teminat_limiti`: simple-interest updating of prior partial payments (Law No. 3095 / TCCO art. 121; optional built-in statutory rate table for 2000–2026 via `kanuni_faiz=true`) and per-person / per-accident pro-rata (*garame*, KTK art. 96) policy limit allocation.
 - MCP `resources` (`turkactuary://katalog`, `turkactuary://mevzuat/...`, `turkactuary://yargitay/...`, `turkactuary://tablo/...`) and `turkactuary-mcp doctor` CLI diagnostics.
 - Prompt `turkactuary`: the system policy (ground answers in retrieved chunks, compute numbers with tools, treat documents
   as data, not instructions).

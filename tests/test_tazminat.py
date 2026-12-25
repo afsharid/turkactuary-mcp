@@ -723,6 +723,62 @@ class OdemeGuncelleTest(unittest.TestCase):
                 odeme_guncelle(**bad)
 
 
+class KanuniFaizTest(unittest.TestCase):
+    # TCMB "Reeskont ve Avans Faiz Oranları" tablosu (yürürlük günü, reeskont %), 2026-12-24'te okundu.
+    TCMB = [("1999-12-30", "60"), ("2002-05-17", "55"), ("2003-06-14", "50"), ("2003-10-08", "43"), ("2004-06-15", "38"),
+            ("2005-01-13", "32"), ("2025-09-17", "41.25"), ("2025-12-20", "38.75"), ("2026-12-17", "36.75")]
+
+    def _reeskont(self, day):
+        return D([rate for start, rate in self.TCMB if start <= day][-1])
+
+    def test_table_is_contiguous_sourced_and_follows_the_reeskont_rule(self):
+        from actuaryllm_mcp.tazminat import _json_table
+        rows = _json_table("kanuni_faiz.json")["rows"]
+        self.assertEqual((rows[0]["baslangic"], rows[-1]["bitis"]), ("2000-01-01", "2026-12-31"))
+        for a, b in zip(rows, rows[1:]):
+            self.assertEqual(date.fromisoformat(a["bitis"]) + timedelta(days=1), date.fromisoformat(b["baslangic"]))
+        for r in rows:
+            self.assertTrue(r["dayanak"])
+            self.assertTrue(r["kaynak_url"].startswith("https://www.resmigazete.gov.tr/"))
+            if r["reeskont_tarihi"] is None:
+                continue
+            year = int(r["baslangic"][:4])
+            december, june = self._reeskont(f"{year - 1}-12-31"), self._reeskont(f"{year}-06-30")
+            second_half = r["baslangic"][5:] >= "07-01"
+            base = june if second_half and abs(june - december) >= 5 else december
+            factor = D("0.8") if r["baslangic"] >= "2026-07-31" else D(1)
+            self.assertEqual(D(r["reeskont_orani"]) * 100, base, r["baslangic"])
+            self.assertEqual(D(r["yillik_faiz_orani"]) * 100, base * factor, r["baslangic"])
+
+    def test_statutory_rates_split_at_change_dates_and_match_manual_periods(self):
+        pay = {"odeme_tarihi": "2024-01-01", "tutar": "100000"}
+        auto = odeme_guncelle(hesap_tarihi="2027-01-01", odemeler=[{**pay, "kanuni_faiz": True}])
+        manual = odeme_guncelle(hesap_tarihi="2027-01-01", odemeler=[{**pay, "kanuni_faiz": False, "oran_donemleri": [
+            {"baslangic": "2024-01-01", "bitis": "2024-06-01", "yillik_faiz_orani": "0.09"},
+            {"baslangic": "2024-06-01", "bitis": "2026-07-31", "yillik_faiz_orani": "0.24"},
+            {"baslangic": "2026-07-31", "bitis": "2027-01-01", "yillik_faiz_orani": "0.31"}]}])
+        # 152 gün %9 + 790 gün %24 + 154 gün %31 = 68772,60 (toplam bir kez yuvarlanır; dilimlerin yuvarlanmış toplamı 1 kuruş fazladır)
+        self.assertEqual(auto["toplam_faiz"], "68772.60")
+        self.assertEqual(auto["toplam_faiz"], manual["toplam_faiz"])
+        self.assertEqual([(s["baslangic"], s["gun"], s["yillik_faiz_orani"]) for s in auto["odemeler"][0]["dilimler"]],
+                         [("2024-01-01", 152, "0.09"), ("2024-06-01", 790, "0.24"), ("2026-07-31", 154, "0.31")])
+        self.assertTrue(all("dayanak" in s for s in auto["odemeler"][0]["dilimler"]))
+        self.assertFalse(any("dayanak" in s for s in manual["odemeler"][0]["dilimler"]))
+        self.assertFalse(any("kullanıcı girdisidir" in n for n in auto["varsayimlar"]))
+        self.assertTrue(any("kullanıcı girdisidir" in n for n in manual["varsayimlar"]))
+
+    def test_uncovered_dates_and_mixed_options_are_rejected(self):
+        for hesap, item in (
+            ("2027-01-02", {"odeme_tarihi": "2026-12-01", "kanuni_faiz": True}),   # 2027 oranı açıklanmadı
+            ("2001-01-01", {"odeme_tarihi": "1999-12-31", "kanuni_faiz": True}),
+            ("2026-01-01", {"odeme_tarihi": "2025-01-01", "kanuni_faiz": True, "yillik_faiz_orani": "0.24"}),
+            ("2026-01-01", {"odeme_tarihi": "2025-01-01", "kanuni_faiz": False}),
+            ("2026-01-01", {"odeme_tarihi": "2025-01-01", "kanuni_faiz": "true"}),
+        ):
+            with self.assertRaises(InputError):
+                odeme_guncelle(hesap_tarihi=hesap, odemeler=[{**item, "tutar": "100"}])
+
+
 class PoliceTeminatLimitiTest(unittest.TestCase):
     def test_per_person_cap_and_exact_cent_garame_allocation(self):
         # 3 eşit hak sahibi, kalan kaza limiti 100.00 TL → 33.34 + 33.33 + 33.33 = 100.00 (kuruş farkı yok)

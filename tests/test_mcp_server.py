@@ -960,6 +960,40 @@ class ExactArticleTest(unittest.TestCase):
             self.assertTrue(doc["id"])
             self.assertTrue(doc["excerpt"])
 
+    def test_madde_getir_header_with_footnote_number(self):
+        # Başlıkta dipnot numarası olan maddeler: "MADDE 4 (2) –", "MADDE 6 (1) –", "MADDE 14 (3) –".
+        from actuaryllm_mcp.server import Server
+        s = Server(ROOT)
+        cases = [
+            ("mevzuat_reg_11493", 4, "MADDE 4 (2)", "MADDE 5 –", [0, 1]),
+            ("mevzuat_reg_11514", 6, "MADDE 6 (1) –", "MADDE 7 –", [3, 4]),
+            ("mevzuat_reg_11514", 14, "MADDE 14 (3) –", "MADDE 14/A –", [12, 13, 14]),
+        ]
+        for source, article, begin, following, chunks in cases:
+            with self.subTest(source=source, article=article):
+                raw = (ROOT / f"data/official/mevzuat/{source}.txt").read_text(encoding="utf-8")
+                start = raw.index(begin)
+                out = s.call("madde_getir", {"kaynak": source, "madde": article})
+                self.assertEqual(out["madde"], f"Madde {article}")
+                self.assertEqual(out["metin"], raw[start:raw.index(following, start)].strip())
+                base = source.replace("mevzuat_", "mevzuat-", 1)
+                self.assertEqual(out["atiflar"], [f"{base}:{i}" for i in chunks])
+
+    def test_footnoted_header_ends_previous_article(self):
+        from actuaryllm_mcp.server import Server
+        s = Server(ROOT)
+        for source, article, following in (("mevzuat_reg_11493", 3, "MADDE 4"), ("mevzuat_reg_11514", 5, "MADDE 6"),
+                                           ("mevzuat_reg_11514", "13/B", "MADDE 14")):
+            with self.subTest(source=source, article=article):
+                self.assertNotIn(following, s.call("madde_getir", {"kaynak": source, "madde": article})["metin"])
+        # Yalnız m.14 metni taşıyan parça önceden "Madde 13/B" diye etiketleniyordu.
+        self.assertEqual(s.articles["mevzuat-reg_11514:13"], ["Madde 14"])
+
+    def test_paragraph_number_after_dash_is_not_part_of_header(self):
+        from actuaryllm_mcp.server import ARTICLE
+        self.assertEqual([m.group(2) for m in ARTICLE.finditer("MADDE 5 – (1) Metin\nMADDE 6 (1) –\n(1) Metin\n")], ["5", "6"])
+        self.assertIsNone(ARTICLE.search("Madde 7 (2) uyarınca başvuru yapılır."))
+
     def test_madde_getir_missing_tail_chunk_fails(self):
         from dataclasses import replace
         from actuaryllm_mcp.server import Server, _exact_article
