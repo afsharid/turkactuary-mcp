@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "document_id": "mevzuat-teb_20752",
+  "document_id": "mevzuat-teb_20752-20261224",
   "source_id": "mevzuat_teb_20752",
   "title": "Karayolları Motorlu Araçlar Zorunlu Mali Sorumluluk Sigortası Genel Şartları",
   "domain": "non_life",
@@ -23,7 +23,8 @@
     "scope": null,
     "genel_sartlar": true,
     "amendment_url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-9.htm",
-    "amendment_effective": "1/1/2027"
+    "amendment_effective": "1/1/2027",
+    "search_from": "2027-01-01"
   },
   "material_review": {
     "status": "approved",

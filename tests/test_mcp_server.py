@@ -846,16 +846,15 @@ class DateProvenanceTest(unittest.TestCase):
     """P0C: tarih kapsamı, kaynak türü ve karar/erişim tarihi ayrımı; Document.evidence MCP anahtarı kazanmaz."""
 
     def test_fixed_date_queries_scope_counts_and_warnings(self):
-        # Tek stdio oturumunda beş sabit tarih sorgusu; 0/291/542/593/702 sayıları, tarih listesi, yururluk_dogrulandi.
-        # 2026-12-24'te yenilenen beş kopya önceki tarihlerde dönmez (tarih = kopyanın erişim tarihi).
-        dates = ["2025-12-31", "2026-10-18", "2026-10-23", "2026-12-09", "2026-12-24"]
+        # Üç yeni kopya 24 Aralık'ta edinildi, 1 Ocak'ta aramaya girer.
+        dates = ["2025-12-31", "2026-10-18", "2026-10-23", "2026-12-09", "2026-12-24", "2027-01-01"]
         calls = []
         for i, d in enumerate(dates, start=1):
             calls.append({"jsonrpc": "2.0", "id": i, "method": "tools/call",
                           "params": {"name": "mevzuat_ara",
                                      "arguments": {"sorgu": "zorunlu deprem sigortası", "adet": 2, "tarih": d}}})
         r = session(*calls)
-        expected_counts = {1: 0, 2: 291, 3: 542, 4: 593, 5: 702}
+        expected_counts = {1: 0, 2: 338, 3: 608, 4: 677, 5: 698, 6: 702}
         for i, count in expected_counts.items():
             scope = r[i]["result"]["content"][0]["text"]
             obj = json.loads(scope)
@@ -863,7 +862,7 @@ class DateProvenanceTest(unittest.TestCase):
             tk = obj["tarih_kapsami"]
             self.assertEqual(tk["mevzuat_uygun_parca_sayisi"], count,
                              f"id {i}: beklenen {count}, var {tk['mevzuat_uygun_parca_sayisi']}")
-            self.assertEqual(tk["mevzuat_toplam_parca_sayisi"], 702, f"id {i}: toplam 702 olmalı")
+            self.assertEqual(tk["mevzuat_toplam_parca_sayisi"], 786)
             self.assertFalse(tk["yururluk_dogrulandi"], f"id {i}: yururluk_dogrulandi False olmalı")
             self.assertEqual(tk["mevzuat_kopya_tarihleri"], ["2026-10-18", "2026-10-23", "2026-12-09", "2026-12-24"],
                              f"id {i}: kopya tarihleri yanlış: {tk['mevzuat_kopya_tarihleri']}")
@@ -973,10 +972,12 @@ class ExactArticleTest(unittest.TestCase):
             with self.subTest(source=source, article=article):
                 raw = (ROOT / f"data/official/mevzuat/{source}.txt").read_text(encoding="utf-8")
                 start = raw.index(begin)
-                out = s.call("madde_getir", {"kaynak": source, "madde": article})
+                out = s.call("madde_getir", {"kaynak": source, "madde": article, "tarih": "2027-01-01"})
                 self.assertEqual(out["madde"], f"Madde {article}")
                 self.assertEqual(out["metin"], raw[start:raw.index(following, start)].strip())
                 base = source.replace("mevzuat_", "mevzuat-", 1)
+                if source == "mevzuat_reg_11493":
+                    base += "-20261224"
                 self.assertEqual(out["atiflar"], [f"{base}:{i}" for i in chunks])
 
     def test_footnoted_header_ends_previous_article(self):
@@ -1232,7 +1233,7 @@ class V020FeaturesTest(unittest.TestCase):
         templates = {x["uriTemplate"] for x in r[3]["result"]["resourceTemplates"]}
         self.assertIn("turkactuary://yargitay/{karar_id}", templates)
         katalog = json.loads(r[4]["result"]["contents"][0]["text"])
-        self.assertEqual(katalog["toplam_parca"], 921)
+        self.assertEqual(katalog["toplam_parca"], 1005)
         self.assertIn("MADDE 1", r[5]["result"]["contents"][0]["text"].upper())
         self.assertIn("Yargıtay", r[6]["result"]["contents"][0]["text"])
         self.assertIn("erkek", json.loads(r[7]["result"]["contents"][0]["text"]))
@@ -1247,7 +1248,11 @@ class V020FeaturesTest(unittest.TestCase):
         self.assertEqual(doc.returncode, 0)
         rep = json.loads(doc.stdout)
         self.assertEqual(rep["arac_sayisi"], 22)
-        self.assertEqual(rep["korpus_parca"]["toplam"], 921)
+        self.assertEqual(rep["korpus_parca"]["toplam"], 1005)
+        self.assertEqual(len(rep["hazir_vektorler"]), 3)
+        for seed in rep["hazir_vektorler"]:
+            self.assertTrue(seed["tam_uyum"])
+            self.assertEqual(seed["eslesen_parca"], 1005)
 
     def test_multi_seed_auto_selects_matching_dimension_and_model(self):
         import gzip
@@ -1273,7 +1278,10 @@ class V020FeaturesTest(unittest.TestCase):
                     return [[0.0, 1.0] for _ in texts]
 
             matched, note = s._seed(SmallClient(), docs, "local-06b")
-            self.assertEqual(len(matched), len(docs))
+            # Farklı kopyalardaki özdeş parçalar aynı metin anahtarını paylaşır.
+            for doc in docs:
+                key = text_key(document_text(doc), "local-06b")
+                self.assertEqual(matched[key], [0.0, 1.0], doc.cite_id)
             self.assertIn("m06b", note)
 
 

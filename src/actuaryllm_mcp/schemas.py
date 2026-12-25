@@ -30,6 +30,8 @@ EVIDENCE_ITEM_SCHEMA = _obj({
     "domain": _STR,
     "kind": _STR,
     "source_type": _STR,
+    "kaynak_notu": _STR,
+    "degisiklik_url": _STR,
     "official": _BOOL,
     "score": _NUM,
     "url": _NSTR,
@@ -37,14 +39,15 @@ EVIDENCE_ITEM_SCHEMA = _obj({
     "karar_tarihi": _NSTR,
     "kopya_gecerlilik_sonu": _STR,
     "maddeler": _STR_LIST,
-}, optional=("karar_tarihi", "kopya_gecerlilik_sonu", "maddeler"))
+}, optional=("karar_tarihi", "kopya_gecerlilik_sonu", "maddeler", "kaynak_notu", "degisiklik_url"))
 
 BELGE_OUTPUT_SCHEMA = _obj({
     **EVIDENCE_ITEM_SCHEMA["properties"],
     "komsular": {"type": "array", "items": EVIDENCE_ITEM_SCHEMA},
     "parca_sayisi": _INT,
     "atiflar": _STR_LIST,
-}, optional=("karar_tarihi", "kopya_gecerlilik_sonu", "maddeler", "komsular", "parca_sayisi", "atiflar"))
+}, optional=("karar_tarihi", "kopya_gecerlilik_sonu", "maddeler", "kaynak_notu", "degisiklik_url",
+             "komsular", "parca_sayisi", "atiflar"))
 
 _SEGMENT_SCHEMA = _obj({
     "baslangic": _STR,
@@ -81,6 +84,8 @@ OUTPUT_SCHEMAS: dict[str, dict[str, Any]] = {
     "belge_getir": BELGE_OUTPUT_SCHEMA,
     "madde_getir": _obj({
         "source_id": _STR,
+        "source_type": _STR,
+        "degisiklik_url": _STR,
         "madde": _STR,
         "title": _STR,
         "metin": _STR,
@@ -88,7 +93,7 @@ OUTPUT_SCHEMAS: dict[str, dict[str, Any]] = {
         "url": _NSTR,
         "erisim_tarihi": _NSTR,
         "not": _STR,
-    }),
+    }, optional=("degisiklik_url",)),
     "asgari_ucret": _obj({
         "gelir_donemleri": {"type": "array", "items": _obj({
             "baslangic": _STR, "bitis": _STR, "aylik_net": _STR, "aylik_brut": _STR,

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "document_id": "mevzuat-reg_11444",
+  "document_id": "mevzuat-reg_11444-20261224",
   "source_id": "mevzuat_reg_11444",
   "title": "Karayolları Motorlu Araçlar Zorunlu Mali Sorumluluk Sigortasında Tarife Uygulama Esasları Hakkında Yönetmelik",
   "domain": "pricing_risk",
@@ -21,7 +21,10 @@
     "articles": null,
     "genel_sartlar": false,
     "amendment_url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-2.htm",
-    "amendment_effective": "m.1, 2, 6, 7: 15/12/2026; m.3, 4, 5: 1/1/2027"
+    "amendment_effective": "m.1, 2, 6, 7: 15/12/2026; m.3, 4, 5: 1/1/2027",
+    "commencement": {
+      "Geçici Madde 11": "2. ve 14. fıkralardaki değişiklikler ile 18. fıkra 1 Ocak 2027 tarihinde yürürlüğe girer. Önceki metin için 2026-12-23 tarihli kopya seçimini kullanın."
+    }
   },
   "material_review": {
     "status": "approved",

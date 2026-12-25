@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "document_id": "mevzuat-reg_11493",
+  "document_id": "mevzuat-reg_11493-20261224",
   "source_id": "mevzuat_reg_11493",
   "title": "Sigorta ve Reasürans ile Emeklilik Şirketlerinin Teknik Karşılıklarına ve Bu Karşılıkların Yatırılacağı Varlıklara İlişkin Yönetmelik",
   "domain": "reserving",
@@ -24,6 +24,7 @@
     "accessed_at": "2026-12-24T14:19:00Z",
     "official_status": "Resmî Gazete değişikliği işlenmiş çalışma kopyası; resmî konsolide metinle karşılaştırılmadı",
     "amendment_url": "https://www.resmigazete.gov.tr/eskiler/2026/12/20261215-5.htm",
-    "amendment_effective": "1/1/2027"
+    "amendment_effective": "1/1/2027",
+    "search_from": "2027-01-01"
   }
 }
